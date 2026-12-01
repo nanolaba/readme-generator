@@ -43,7 +43,7 @@
              snapshot repository declared below; switch to a release before releasing NRG. -->
         <nanolaba-nanolog.version>1.5-SNAPSHOT</nanolaba-nanolog.version>
 
-        <junit5.version>5.14.4</junit5.version>
+        <junit5.version>5.14.5</junit5.version>
         <commons-cli.version>1.11.0</commons-cli.version>
         <commons-lang3.version>3.22.0</commons-lang3.version>
         <commons-text.version>1.15.0</commons-text.version>
