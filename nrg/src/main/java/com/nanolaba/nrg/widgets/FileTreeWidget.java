@@ -13,6 +13,7 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -116,11 +117,8 @@ public class FileTreeWidget extends DefaultWidget {
             return;
         }
         List<File> entries = new ArrayList<>(Arrays.asList(childArray));
-        // directories first, alphabetical within groups
-        entries.sort((a, b) -> {
-            if (a.isDirectory() != b.isDirectory()) return a.isDirectory() ? -1 : 1;
-            return a.getName().compareTo(b.getName());
-        });
+        // directories first (false sorts before true), alphabetical within groups
+        entries.sort(Comparator.comparing((File entry) -> !entry.isDirectory()).thenComparing(File::getName));
 
         List<File> kept = new ArrayList<>(entries.size());
         for (File entry : entries) {

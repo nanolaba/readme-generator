@@ -61,6 +61,34 @@ jobs:
           diff -u nrg-action/test-fixtures/expected/sample.md    nrg-action/test-fixtures/sample.md
           diff -u nrg-action/test-fixtures/expected/sample.ru.md nrg-action/test-fixtures/sample.ru.md
 
+  # The matrix above pins v1.0, which has no .sha256 asset, so it never compares checksums.
+  # Two releases, because the second run of one version in a job skips the download.
+  checksum:
+    name: ${{ matrix.os }} / checksum
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check the download against the published .sha256
+        uses: ./nrg-action
+        with:
+          file: nrg-action/test-fixtures/sample.src.md
+          mode: validate
+          nrg-version: v1.4
+
+      - name: Check the download against the nrg-sha256 input
+        uses: ./nrg-action
+        with:
+          file: nrg-action/test-fixtures/sample.src.md
+          mode: validate
+          nrg-version: v1.3
+          nrg-sha256: 9d5d58490703be4b575b489811baf4788c1a187e26d563b26d393f3591f52c62
+          setup-java: 'false'
+
   dogfood:
     name: Dogfood — validate repo's own README.src.md
     runs-on: ubuntu-latest
