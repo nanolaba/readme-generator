@@ -2081,7 +2081,7 @@ Last updated: ${widget:date}
 </td><td>
 
 ```markdown
-Last updated: 22.11.2026 20:03:59
+Last updated: 23.12.2026 13:10:02
 ```
 
 </td></tr>
@@ -2094,7 +2094,7 @@ ${widget:date(pattern = 'dd.MM.yyyy')}
 </td><td>
 
 ```markdown
-22.11.2026
+23.12.2026
 ```
 
 </td></tr>
@@ -2538,7 +2538,7 @@ ${widget:endDetails}
 <details>
 <summary>Advanced</summary>
 
-inner *markdown* and 22.11.2026 20:03:59
+inner *markdown* and 23.12.2026 13:10:03
 
 </details>
 ```
@@ -2701,6 +2701,7 @@ This section summarises the main user-visible changes in each release. For full 
 - **`--agent-rules --write` no longer writes `null` into a file without a line break**: when the target file (`AGENTS.md`, say) held text but no newline, such as a single `# Rules` line, NRG took `null` for its line ending and wrote `# Rulesnullnull<!-- nrg:agent-rules:begin -->`, with another `null` after the block. Such a file now gets the platform line ending, like a new one.
 - **The `readme-generator` jar on Maven Central holds only the classes of NRG**: the executable jar with dependencies had taken the place of the main artifact, so the jar on Central carried copies of nanolog, sugar and the commons libraries while its POM declared them as dependencies too. A project that uses NRG as a library got two copies of each class, and the one that won depended on the order of the classpath, so a newer commons-lang3 or nanolog in the project could lose to the old copy inside NRG. `nrg-maven-plugin` ran the nanolog classes copied into NRG at build time instead of the nanolog Maven resolved. The executable `nrg.jar` is still built for the release zip that `nrgw` and the GitHub Action download. Closes [#90](https://github.com/nanolaba/readme-generator/issues/90).
 - **GitHub Action sets up Java with `actions/setup-java` 6.3.0** (was 6.2.0). setup-java no longer registers its Java problem matcher by default, so an uncaught Java exception in the log of an NRG step is no longer turned into an annotation. The output itself is unchanged. Reaches users with the next action release.
+- **GitHub Action works on Windows runners again**: with NRG 1.3 or newer, or with `nrg-sha256` set, every run on Windows failed with `sha256 mismatch`, because `sha256sum` puts a `\` in front of the hash of a file whose path contains backslashes. Runs with older releases stopped at `unzip: command not found` once `windows-latest` came without `unzip`; the action now unpacks the release with the JDK's `jar` when there is no `unzip`. Reaches users with the next action release.
 
 ### 1.4
 
@@ -2828,4 +2829,4 @@ If **Nanolaba Readme Generator (NRG)** keeps your READMEs in sync, star it on [G
 
 
 ---
-*Last updated: 22.11.2026*
+*Last updated: 23.12.2026*

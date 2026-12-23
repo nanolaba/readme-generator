@@ -2088,7 +2088,7 @@ Last updated: ${widget:date}
 </td><td>
 
 ```markdown
-Last updated: 22.11.2026 20:04:01
+Last updated: 23.12.2026 13:10:03
 ```
 
 </td></tr>
@@ -2101,7 +2101,7 @@ ${widget:date(pattern = 'dd.MM.yyyy')}
 </td><td>
 
 ```markdown
-22.11.2026
+23.12.2026
 ```
 
 </td></tr>
@@ -2546,7 +2546,7 @@ ${widget:endDetails}
 <details>
 <summary>Advanced</summary>
 
-inner *markdown* and 22.11.2026 20:04:01
+inner *markdown* and 23.12.2026 13:10:03
 
 </details>
 ```
@@ -2708,6 +2708,7 @@ nrg --classpath my-widgets.jar --widgets com.acme.widgets.Tag,com.acme.widgets.B
 - **`--agent-rules --write` больше не пишет `null` в файл без перевода строки**: если в целевом файле (например, `AGENTS.md`) был текст, но ни одного перевода строки, как в файле из одной строки `# Rules`, NRG принимал за окончание строки `null` и записывал `# Rulesnullnull<!-- nrg:agent-rules:begin -->` и ещё один `null` после блока. Теперь такой файл получает окончание строк платформы, как и новый.
 - **Jar `readme-generator` в Maven Central содержит только классы NRG**: главным артефактом вместо обычного jar был исполняемый jar со всеми зависимостями, поэтому jar в Central нёс копии nanolog, sugar и библиотек commons, а его POM объявлял их ещё и зависимостями. Проект, который подключает NRG как библиотеку, получал по две копии каждого класса, и какая из них загрузится, зависело от порядка classpath: более новая commons-lang3 или nanolog в проекте могла проиграть старой копии внутри NRG. `nrg-maven-plugin` запускал классы nanolog, скопированные в NRG при его сборке, а не тот nanolog, который выбрал Maven. Исполняемый `nrg.jar` по-прежнему собирается для релизного zip, который скачивают `nrgw` и GitHub Action. Закрывает [#90](https://github.com/nanolaba/readme-generator/issues/90).
 - **GitHub Action устанавливает Java через `actions/setup-java` 6.3.0** (было 6.2.0). setup-java больше не регистрирует свой Java problem matcher по умолчанию, поэтому непойманное Java-исключение в логе шага NRG больше не превращается в аннотацию. Сам вывод не меняется. До пользователей дойдёт со следующим выпуском action.
+- **GitHub Action снова работает на Windows-раннерах**: с NRG 1.3 и новее или с заданным `nrg-sha256` каждый запуск на Windows падал с `sha256 mismatch`, потому что `sha256sum` ставит `\` перед хешем файла, в пути к которому есть обратные слеши. Запуски с более старыми релизами останавливались на `unzip: command not found`, когда из `windows-latest` пропал `unzip`; теперь без `unzip` action распаковывает релиз утилитой `jar` из JDK. До пользователей дойдёт со следующим релизом action.
 
 ### 1.4
 
@@ -2835,4 +2836,4 @@ nrg --classpath my-widgets.jar --widgets com.acme.widgets.Tag,com.acme.widgets.B
 
 
 ---
-*Дата последнего обновления: 22.11.2026*
+*Дата последнего обновления: 23.12.2026*
