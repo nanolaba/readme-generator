@@ -195,7 +195,7 @@ If the surrounding workflow already installs Java (for example, for a Maven buil
 
 - **`Failed to download …`** — verify the `nrg-version` you passed exists at <https://github.com/nanolaba/readme-generator/releases>. The default `latest` resolves via the GitHub API; rate-limit pressure is mitigated by the workflow's `github.token`, but a private fork without that token will hit the 60-requests/hour ceiling.
 - **`nrg.jar not found inside …`** — the upstream release zip layout changed. Open an issue at <https://github.com/nanolaba/readme-generator/issues> with the version you tried and your runner OS.
-- **Windows runner: `unzip: command not found`** — git-bash on `windows-latest` ships `unzip`, but rare images don't. Workaround: precede the action with a step that installs it (e.g. `choco install unzip`).
+- **`Neither unzip nor jar … is on PATH`** — the release zip is unpacked with `unzip` or, where the runner image has none, with the `jar` tool of the JDK. The error means that `setup-java: 'false'` is set and the Java on the runner is a JRE: install a JDK or `unzip` in an earlier step, or let the action set up Java.
 - **`mode: check` works locally but fails in CI** — almost always line-ending drift on a `windows-latest` checkout. Add a `.gitattributes` with `* text=auto eol=lf` and re-commit the regenerated files.
 
 ## License

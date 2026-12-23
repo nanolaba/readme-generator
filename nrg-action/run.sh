@@ -28,11 +28,25 @@ INPUT_LOG_LEVEL="${INPUT_LOG_LEVEL:-info}"
 die() { echo "::error::$*" >&2; exit 1; }
 
 # Lowercase hex sha256 of a file. sha256sum on Linux/Windows runners, shasum on macOS.
+# The file goes in through stdin: given a name with a backslash in it (RUNNER_TEMP is
+# D:\a\_temp on Windows runners), both tools print a "\" in front of the hash.
 sha256_of() {
   if command -v sha256sum >/dev/null 2>&1; then
-    sha256sum "$1" | awk '{print $1}'
+    sha256sum < "$1" | awk '{print $1}'
   else
-    shasum -a 256 "$1" | awk '{print $1}'
+    shasum -a 256 < "$1" | awk '{print $1}'
+  fi
+}
+
+# Unpack $NRG_HOME/nrg.zip in place. Not every runner image has unzip (windows-latest lost
+# it in December 2026); jar comes with the JDK that setup-java installs.
+unpack_release() {
+  if command -v unzip >/dev/null 2>&1; then
+    unzip -qo "$NRG_HOME/nrg.zip" -d "$NRG_HOME"
+  elif command -v jar >/dev/null 2>&1; then
+    (cd "$NRG_HOME" && jar xf nrg.zip)
+  else
+    die "Neither unzip nor jar (part of a JDK) is on PATH; one of them is needed to unpack NRG."
   fi
 }
 
@@ -136,7 +150,7 @@ if [[ ! -f "$NRG_HOME/nrg.jar" ]]; then
     echo "::notice::Release $TAG publishes no .sha256 asset; downloaded zip has sha256 $ACTUAL_SHA. Pin it with the nrg-sha256 input."
   fi
 
-  unzip -qo "$NRG_HOME/nrg.zip" -d "$NRG_HOME"
+  unpack_release
   rm -f "$NRG_HOME/nrg.zip"
   FOUND_JAR="$(find "$NRG_HOME" -name 'nrg.jar' -print 2>/dev/null | head -n1)"
   [[ -n "$FOUND_JAR" ]] || die "nrg.jar not found inside $ZIP_URL"
