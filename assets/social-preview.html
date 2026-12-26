@@ -1,162 +1,114 @@
-<!DOCTYPE html>
+<!doctype html>
+<!--
+  The source of social-preview.png, 1280x640, the card GitHub shows wherever a link to the repository is shared.
+  Regenerate after a change (the two template lines are the ones of "Try it" in the README):
+    chrome --headless --hide-scrollbars --force-device-scale-factor=1 --window-size=1280,640
+           --screenshot=assets/social-preview.png assets/social-preview.html
+  then upload the PNG in Settings > General > Social preview.
+-->
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>NRG — Social Preview 1280×640</title>
-    <style>
-        html, body {
-            margin: 0;
-            padding: 0;
-            background: #1a1a1a;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        }
-
-        .card {
-            width: 1280px;
-            height: 640px;
-            box-sizing: border-box;
-            padding: 80px 96px;
-            background: radial-gradient(ellipse at 80% 20%, rgba(88, 166, 255, 0.12) 0%, transparent 50%),
-            radial-gradient(ellipse at 20% 90%, rgba(163, 113, 247, 0.10) 0%, transparent 50%),
-            linear-gradient(135deg, #0d1117 0%, #161b22 100%);
-            color: #e6edf3;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .grid {
-            position: absolute;
-            inset: 0;
-            background-image: linear-gradient(rgba(88, 166, 255, 0.04) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(88, 166, 255, 0.04) 1px, transparent 1px);
-            background-size: 40px 40px;
-            pointer-events: none;
-        }
-
-        .top {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-            z-index: 1;
-        }
-
-        .badge {
-            display: inline-block;
-            padding: 6px 14px;
-            border: 1px solid rgba(88, 166, 255, 0.4);
-            border-radius: 20px;
-            font-size: 18px;
-            color: #58a6ff;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-        }
-
-        .center {
-            z-index: 1;
-        }
-
-        .name {
-            font-size: 112px;
-            font-weight: 800;
-            line-height: 1;
-            margin: 0 0 24px 0;
-            letter-spacing: -3px;
-            background: linear-gradient(135deg, #ffffff 0%, #58a6ff 100%);
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .name-full {
-            font-size: 36px;
-            font-weight: 500;
-            color: #8b949e;
-            margin: 0 0 32px 0;
-            letter-spacing: 0.5px;
-        }
-
-        .tagline {
-            font-size: 38px;
-            font-weight: 400;
-            line-height: 1.35;
-            color: #e6edf3;
-            margin: 0;
-            max-width: 950px;
-        }
-
-        .tagline code {
-            font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
-            font-size: 32px;
-            padding: 4px 12px;
-            border-radius: 6px;
-            background: rgba(88, 166, 255, 0.12);
-            color: #79c0ff;
-            border: 1px solid rgba(88, 166, 255, 0.25);
-        }
-
-        .bottom {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            z-index: 1;
-        }
-
-        .channels {
-            display: flex;
-            gap: 28px;
-            font-size: 24px;
-            color: #8b949e;
-            letter-spacing: 0.5px;
-        }
-
-        .channels span strong {
-            color: #e6edf3;
-            font-weight: 600;
-        }
-
-        .repo {
-            font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
-            font-size: 22px;
-            color: #6e7681;
-        }
-
-        .repo .at {
-            color: #58a6ff;
-        }
-    </style>
+<meta charset="utf-8">
+<title>NRG social preview</title>
+<style>
+  html, body {
+    margin: 0;
+    width: 1280px;
+    height: 640px;
+    overflow: hidden;
+    background: #111827;
+    color: #f3f4f6;
+    font-family: "Segoe UI", "Noto Sans", system-ui, sans-serif;
+  }
+  .bar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 16px;
+    background: #60a5fa;
+  }
+  .page {
+    position: absolute;
+    left: 96px;
+    right: 96px;
+    top: 76px;
+  }
+  .name {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    font-size: 40px;
+    font-weight: 700;
+    color: #9ca3af;
+    letter-spacing: 0.5px;
+  }
+  .name svg {
+    width: 48px;
+    height: 48px;
+  }
+  .headline {
+    margin-top: 10px;
+    font-size: 51px;
+    font-weight: 700;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+  .code {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    margin-top: 44px;
+    padding: 26px 32px;
+    background: #1f2937;
+    border-radius: 14px;
+    font-family: "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace;
+    font-size: 27px;
+    line-height: 1.6;
+    color: #e5e7eb;
+    white-space: nowrap;
+  }
+  .code .en { color: #60a5fa; }
+  .code .ru { color: #86efac; }
+  .code .arrow { color: #9ca3af; }
+  .facts {
+    margin-top: 44px;
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+    font-size: 21px;
+    line-height: 1.35;
+    color: #d1d5db;
+  }
+  .facts b {
+    display: block;
+    font-size: 27px;
+    color: #f3f4f6;
+  }
+  .footer {
+    margin-top: 40px;
+    font-size: 24px;
+    font-weight: 600;
+    color: #60a5fa;
+    white-space: nowrap;
+  }
+  .footer .dot { color: #4b5563; padding: 0 10px; }
+</style>
 </head>
 <body>
-<div class="card">
-    <div class="grid"></div>
-
-    <div class="top">
-        <span class="badge">Open Source · Java 8+</span>
-    </div>
-
-    <div class="center">
-        <h1 class="name">NRG</h1>
-        <p class="name-full">Nanolaba Readme Generator</p>
-        <p class="tagline">
-            Generate <strong>multi-language</strong> READMEs from a single
-            <code>.src.md</code> template.
-        </p>
-    </div>
-
-    <div class="bottom">
-        <div class="channels">
-            <span><strong>CLI</strong></span>
-            <span>·</span>
-            <span><strong>Maven plugin</strong></span>
-            <span>·</span>
-            <span><strong>Java library</strong></span>
-        </div>
-        <div class="repo">
-            github.com<span class="at">/</span>nanolaba<span class="at">/</span>readme-generator
-        </div>
-    </div>
+<div class="bar"></div>
+<div class="page">
+  <div class="name"><svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke-width="7" stroke-linecap="round"><g stroke="#60a5fa"><path d="M25 7L19 57"/><path d="M45 7L39 57"/><path d="M9 22H57"/></g><path d="M7 42H55" stroke="#86efac"/></g></svg>NRG · Nanolaba Readme Generator</div>
+  <div class="headline">One template for README in every language</div>
+  <div class="code">
+    <div>Install with `make install`.<span class="en">&lt;!--en--&gt;</span></div><div><span class="arrow">→</span> <span class="en">README.md</span></div>
+    <div>Установка: `make install`.<span class="ru">&lt;!--ru--&gt;</span></div><div><span class="arrow">→</span> <span class="ru">README.ru.md</span></div>
+  </div>
+  <div class="facts">
+    <div><b>One file for AI agents</b>not one per language</div>
+    <div><b>Versions from the build</b>pom.xml, package.json, build.gradle</div>
+    <div><b>Drift fails CI</b>nrg --check prints the diff</div>
+  </div>
+  <div class="footer">CLI<span class="dot">·</span>Maven plugin<span class="dot">·</span>GitHub Action<span class="dot">·</span>Java 8+<span class="dot">·</span>com.nanolaba:readme-generator</div>
 </div>
 </body>
 </html>

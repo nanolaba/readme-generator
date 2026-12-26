@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <title>Nanolaba Readme Generator</title>
+  <g fill="none" stroke-width="7" stroke-linecap="round">
+    <g stroke="#60a5fa">
+      <path d="M25 7L19 57"/>
+      <path d="M45 7L39 57"/>
+      <path d="M9 22H57"/>
+    </g>
+    <path d="M7 42H55" stroke="#86efac"/>
+  </g>
+</svg>

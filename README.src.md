@@ -20,7 +20,7 @@ ${widget:badge(type='license', value='Apache-2.0', url='https://www.apache.org/l
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17011/badge)](https://www.bestpractices.dev/projects/17011)
 ${widget:badge(type='github-stars', repo='nanolaba/readme-generator')}
 
-# Nanolaba Readme Generator (NRG): ${en:'one template for README in every language, for AI coding agents and CI', ru:'один шаблон для README на всех языках — для ИИ-агентов и CI'}
+# <picture><source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg"><img src="assets/logo.svg" alt="" height="40" align="absmiddle"></picture>&nbsp;Nanolaba Readme Generator (NRG): ${en:'one template for README in every language, for AI coding agents and CI', ru:'один шаблон для README на всех языках — для ИИ-агентов и CI'}
 
 **NRG** generates `README.md`, `README.ru.md` and a file for every other language from one `README.src.md` template.<!--en-->
 A translation sits on the line next to its original, versions are read from `pom.xml`, `package.json` or `build.gradle`,<!--en-->

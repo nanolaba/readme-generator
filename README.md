@@ -13,7 +13,7 @@
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17011/badge)](https://www.bestpractices.dev/projects/17011)
 [![GitHub stars](https://img.shields.io/github/stars/nanolaba/readme-generator?style=social)](https://github.com/nanolaba/readme-generator)
 
-# Nanolaba Readme Generator (NRG): one template for README in every language, for AI coding agents and CI
+# <picture><source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg"><img src="assets/logo.svg" alt="" height="40" align="absmiddle"></picture>&nbsp;Nanolaba Readme Generator (NRG): one template for README in every language, for AI coding agents and CI
 
 **NRG** generates `README.md`, `README.ru.md` and a file for every other language from one `README.src.md` template.
 A translation sits on the line next to its original, versions are read from `pom.xml`, `package.json` or `build.gradle`,
@@ -2081,7 +2081,7 @@ Last updated: ${widget:date}
 </td><td>
 
 ```markdown
-Last updated: 23.12.2026 22:44:31
+Last updated: 27.12.2026 01:10:39
 ```
 
 </td></tr>
@@ -2094,7 +2094,7 @@ ${widget:date(pattern = 'dd.MM.yyyy')}
 </td><td>
 
 ```markdown
-23.12.2026
+27.12.2026
 ```
 
 </td></tr>
@@ -2538,7 +2538,7 @@ ${widget:endDetails}
 <details>
 <summary>Advanced</summary>
 
-inner *markdown* and 23.12.2026 22:44:31
+inner *markdown* and 27.12.2026 01:10:39
 
 </details>
 ```
@@ -2829,4 +2829,4 @@ If **Nanolaba Readme Generator (NRG)** keeps your READMEs in sync, star it on [G
 
 
 ---
-*Last updated: 23.12.2026*
+*Last updated: 27.12.2026*
