@@ -639,6 +639,13 @@ parameter is `<skip>`. Needs NRG 1.5 or newer.<!--en-->
 там свойство: `<nrg.skip>true</nrg.skip>` в `<properties>`. Соответствующий<!--ru-->
 параметр — `<skip>`. Нужен NRG 1.5 или новее.<!--ru-->
 
+Since NRG 1.5 the plugin follows Maven's own switches: with `mvn -q` it logs only<!--en-->
+errors, with `mvn -X` debug messages as well. `<logLevel>` (or `-DlogLevel=...`)<!--en-->
+and the environment variable `NRG_LOG_LEVEL` win over the switches, in this order.<!--en-->
+Начиная с NRG 1.5 плагин учитывает ключи самого Maven: с `mvn -q` он пишет в лог только<!--ru-->
+ошибки, а с `mvn -X` — ещё и отладочные сообщения. `<logLevel>` (или `-DlogLevel=...`)<!--ru-->
+и переменная окружения `NRG_LOG_LEVEL` сильнее этих ключей, именно в таком порядке.<!--ru-->
+
 > [!NOTE]<!--en-->
 > **Multi-module (aggregator) projects:** the `create-files` goal is declared<!--en-->
 > with `inheritByDefault = false`, so child modules of a `<packaging>pom</packaging>`<!--en-->

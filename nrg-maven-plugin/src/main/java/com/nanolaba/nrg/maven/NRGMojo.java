@@ -11,6 +11,7 @@ import org.apache.maven.plugins.annotations.Parameter;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
 /**
  * Maven goal {@code nrg:create-files} — wraps the {@link NRG} CLI so README templates can
@@ -18,12 +19,13 @@ import java.util.List;
  *
  * <p>The Mojo is intentionally a thin shim: parameter values are translated to the
  * matching CLI flags and passed through {@link NRG#run(String...)}. The only logic that
- * lives here is {@code <skip>}, which returns before anything else, and up-front validation
+ * lives here is {@code <skip>}, which returns before anything else, the log level, which
+ * follows Maven's {@code -q} and {@code -X} when nothing else sets it, and up-front validation
  * of the {@code <widgets>} list (existence, supertype, no-arg constructor) so a misconfigured
  * POM fails fast with a {@code MojoExecutionException} instead of an obscure CLI error per
- * file. {@code <check>} and {@code <validate>} failures
- * across all template files are aggregated into a single failure at the end so authors see
- * every diagnostic before the build halts.
+ * file. {@code <check>} and {@code <validate>} failures across all template files are
+ * aggregated into a single failure at the end so authors see every diagnostic before the
+ * build halts.
  *
  * <p>Each {@code <file>} entry may be a literal path or a {@code glob:}-style pattern; the
  * plugin forwards them to the CLI as positional arguments and lets {@link NRG} resolve
@@ -45,6 +47,7 @@ public class NRGMojo extends AbstractMojo {
     @Parameter(property = "charset")
     private String charset = "UTF-8";
 
+    /** {@code --log-level}; when not set, see {@link #effectiveLogLevel()}. */
     @Parameter(property = "logLevel")
     private String logLevel;
 
@@ -114,6 +117,9 @@ public class NRGMojo extends AbstractMojo {
      */
     @Parameter(property = "nrg.skip", defaultValue = "false")
     private boolean skip;
+
+    /** Reads an environment variable; tests replace it. */
+    Function<String, String> environment = System::getenv;
 
     public void setFileNamePattern(String fileNamePattern) {
         this.fileNamePattern = fileNamePattern;
@@ -226,10 +232,8 @@ public class NRGMojo extends AbstractMojo {
         List<String> args = new ArrayList<>();
         args.add("--charset");
         args.add(charset);
-        if (logLevel != null && !logLevel.isEmpty()) {
-            args.add("--log-level");
-            args.add(logLevel);
-        }
+        args.add("--log-level");
+        args.add(effectiveLogLevel());
         if (!widgetsArg.isEmpty()) {
             args.add("--widgets");
             args.add(widgetsArg);
@@ -318,6 +322,35 @@ public class NRGMojo extends AbstractMojo {
                             "Regenerate README files by running the plugin without <check>.");
         }
         throw new MojoExecutionException("Template generation failed (see errors above).");
+    }
+
+    /**
+     * The value of {@code --log-level}. NRG prints its log itself instead of using Maven's logger,
+     * so {@code -q} and {@code -X} have to be passed on to it.
+     *
+     * <p>Both settings made for NRG win over these switches: {@code <logLevel>}, then
+     * {@code NRG_LOG_LEVEL}. The variable is read here because the CLI looks at it only when
+     * {@code --log-level} is absent.
+     */
+    private String effectiveLogLevel() {
+        if (logLevel != null && !logLevel.isEmpty()) {
+            return logLevel;
+        }
+        String fromEnvironment = environment.apply(NRG.ENV_LOG_LEVEL);
+        if (fromEnvironment != null && !fromEnvironment.isEmpty()) {
+            return fromEnvironment;
+        }
+        return mavenLogLevel().name();
+    }
+
+    private NRG.LogLevel mavenLogLevel() {
+        if (getLog().isDebugEnabled()) {
+            return NRG.LogLevel.DEBUG;
+        }
+        if (getLog().isInfoEnabled()) {
+            return NRG.LogLevel.INFO;
+        }
+        return getLog().isWarnEnabled() ? NRG.LogLevel.WARN : NRG.LogLevel.ERROR;
     }
 
     /**
