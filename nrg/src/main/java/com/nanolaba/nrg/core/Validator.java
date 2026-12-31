@@ -9,7 +9,9 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.AccessDeniedException;
+import java.nio.file.InvalidPathException;
 import java.util.*;
+import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -41,11 +43,14 @@ public final class Validator {
     /** Same reference shape {@code TemplateLine.renderProperties} substitutes. */
     private static final Pattern VARIABLE_PATTERN = Pattern.compile("\\$\\{\\s*([\\p{Alnum}_.\\-]+)\\s*}");
     private static final Pattern COSMETIC_NRG_PROPERTY_PATTERN = Pattern.compile("<!--\\s*\\\\@\\s*(nrg\\.[\\w.\\-]+)\\s*=");
+    /** Start of a reference to the environment or a descriptor, with or without a {@code :fallback}. */
+    private static final Pattern SOURCE_REFERENCE_PATTERN = Pattern.compile("\\$\\{\\s*(?:env|pom|npm|gradle)\\.");
     private static final List<String> SOURCE_PREFIXES = Arrays.asList("env.", "pom.", "npm.", "gradle.");
 
     private final File rootSourceFile;
     private final File projectRoot;
     private final List<NRGWidget> extraWidgets;
+    private final Function<String, String> envProvider;
 
     public Validator(File rootSourceFile) {
         this(rootSourceFile, null);
@@ -64,9 +69,19 @@ public final class Validator {
      *                     so that their names are known and not reported; may be {@code null}.
      */
     public Validator(File rootSourceFile, File projectRoot, List<NRGWidget> extraWidgets) {
+        this(rootSourceFile, projectRoot, extraWidgets, null);
+    }
+
+    /**
+     * @param envProvider lookup behind {@code ${env.NAME}} in property values, which diagnostics
+     *                    can quote; {@code null} reads the environment of the process.
+     */
+    public Validator(File rootSourceFile, File projectRoot, List<NRGWidget> extraWidgets,
+                     Function<String, String> envProvider) {
         this.rootSourceFile = rootSourceFile;
         this.projectRoot = projectRoot != null ? projectRoot : ProjectRoot.detect(rootSourceFile);
         this.extraWidgets = extraWidgets;
+        this.envProvider = envProvider;
     }
 
     public List<Diagnostic> validate() {
@@ -106,7 +121,7 @@ public final class Validator {
             }
             try {
                 rootConfig = new GeneratorConfig(rootSourceFile, body, extraWidgets,
-                        null, null, null, null, projectRoot);
+                        envProvider, null, null, null, projectRoot);
             } catch (RuntimeException e) {
                 error(rootSourceFile, 0, "config-error",
                         "cannot read the template configuration: " + e.getMessage(), null);
@@ -275,19 +290,27 @@ public final class Validator {
         private void checkImportPath(File file, GeneratorConfig config, String params, int lineNo,
                                      List<String> declaredLanguages, boolean parity, String written, String path) {
             Matcher reference = VARIABLE_PATTERN.matcher(path);
-            if (reference.find()) {
-                // An env or descriptor value is only known when the template is rendered.
+            if (reference.find() && !isSourceReference(reference.group(1))) {
                 String name = reference.group(1);
-                if (!isSourceReference(name)) {
-                    error(file, lineNo, "undefined-variable",
-                            "import path '" + written + "' uses undefined variable '" + name + "'",
-                            "declare it with <!--@" + name + "=...-->");
-                    reportedReferences.add(file.getPath() + ":" + lineNo + ":" + name);
-                }
+                error(file, lineNo, "undefined-variable",
+                        "import path '" + written + "' uses undefined variable '" + name + "'",
+                        "declare it with <!--@" + name + "=...-->");
+                reportedReferences.add(file.getPath() + ":" + lineNo + ":" + name);
                 return;
+            }
+            if (SOURCE_REFERENCE_PATTERN.matcher(path).find()) {
+                return; // an env or descriptor value is only known when the template is rendered
             }
             String shown = path.equals(written) ? "'" + path + "'" : "'" + path + "' (written as '" + written + "')";
             File importedFile = new File(file.getAbsoluteFile().getParentFile(), path);
+            try {
+                importedFile.toPath();
+            } catch (InvalidPathException e) {
+                // The same code everywhere: 'a:b.md' is a missing file on Linux and no path at all on Windows.
+                error(file, lineNo, "import-not-found", "import path not found: " + shown,
+                        "this system does not allow such a path: " + e.getReason());
+                return;
+            }
             if (!ProjectRoot.contains(projectRoot, importedFile)) {
                 // Reported without touching the file: following it would let a
                 // template probe and parse files outside the project.

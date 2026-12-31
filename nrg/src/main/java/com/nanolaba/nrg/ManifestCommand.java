@@ -2,6 +2,7 @@ package com.nanolaba.nrg;
 
 import com.nanolaba.nrg.core.GenerationResult;
 import com.nanolaba.nrg.core.Generator;
+import com.nanolaba.nrg.core.GeneratorConfig;
 import com.nanolaba.nrg.core.LineEndings;
 import com.nanolaba.nrg.core.NRGConstants;
 import com.nanolaba.nrg.core.SourceOrigin;
@@ -44,28 +45,37 @@ final class ManifestCommand {
     private final Charset charset;
     private final List<NRGWidget> widgets;
     private final File workingDirectory;
+    private final GeneratorConfig.RestrictedEnvProvider envProvider;
+    private final boolean offline;
     private final File projectRoot;
     private final List<TemplateManifest> manifests = new ArrayList<>();
     private boolean loadFailed;
 
     ManifestCommand(Charset charset, List<NRGWidget> widgets, File workingDirectory) {
-        this(charset, widgets, workingDirectory, null);
+        this(charset, widgets, workingDirectory, null, false, null);
     }
 
     /**
+     * Reading a template evaluates its properties and {@code --locate} renders it, so the queries
+     * take the restrictions of the caller just as generation does.
+     *
      * @param workingDirectory where templates are discovered and what printed paths are relative to
+     * @param envProvider      the variables a template may read; {@code null} for all of them
+     * @param offline          whether remote imports are refused
      * @param projectRoot      the {@code --root} of the caller; {@code null} detects one per template
      */
-    ManifestCommand(Charset charset, List<NRGWidget> widgets, File workingDirectory, File projectRoot) {
+    ManifestCommand(Charset charset, List<NRGWidget> widgets, File workingDirectory,
+                    GeneratorConfig.RestrictedEnvProvider envProvider, boolean offline, File projectRoot) {
         this.charset = charset;
         this.widgets = widgets;
         this.workingDirectory = workingDirectory.getAbsoluteFile();
+        this.envProvider = envProvider;
+        this.offline = offline;
         this.projectRoot = projectRoot;
     }
 
     private Generator newGenerator(File source) throws IOException {
-        return new Generator(source, FileUtils.readFileToString(source, charset), widgets,
-                null, null, null, null, projectRoot);
+        return NRG.confinedGenerator(source, charset, widgets, envProvider, offline, projectRoot);
     }
 
     /** Loads the manifests of {@code sources}, or of the discovered root templates when it is empty. */

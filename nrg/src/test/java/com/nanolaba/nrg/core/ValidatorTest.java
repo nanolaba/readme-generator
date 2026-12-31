@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -286,6 +287,55 @@ class ValidatorTest extends DefaultNRGTest {
         assertEquals(3, d.getLine());
         assertEquals("import path '${nowhere}/part.md' uses undefined variable 'nowhere'", d.getMessage());
         assertEquals("declare it with <!--@nowhere=...-->", d.getHint());
+    }
+
+    @Test
+    public void testImportPathWithAnEnvOrDescriptorFallbackIsLeftToGeneration() throws IOException {
+        Path src = writeSource("README.src.md", "<!--@nrg.languages=en-->\n# Title\n"
+                + "${widget:import(path='x-${env.NAME:fallback}.md')}\n"
+                + "${widget:import(path='x-${ pom.name:fallback}.md')}\n"
+                + "${widget:import(path='x-${npm.name:fallback}.md')}\n"
+                + "${widget:import(path='x-${gradle.name:fallback}.md')}\n"
+                + "${widget:import(path='x-${env.NAME:fallback}-${nowhere}.md')}\n");
+
+        List<Validator.Diagnostic> imports = new ArrayList<>(validate(src));
+        imports.removeIf(d -> "unresolved-reference".equals(d.getCode()));
+
+        assertEquals(1, imports.size(), imports.toString());
+        assertEquals(7, imports.get(0).getLine());
+        assertEquals("import path 'x-${env.NAME:fallback}-${nowhere}.md' uses undefined variable 'nowhere'",
+                imports.get(0).getMessage());
+    }
+
+    /** Windows allows no colon in a file name, so there the path cannot even be looked up. */
+    @Test
+    public void testImportPathWithAColonIsNotFoundOnEverySystem() throws IOException {
+        Path src = writeSource("README.src.md", "<!--@dir=a:b-->\n${widget:import(path='${dir}/part.md')}\n# Title\n");
+
+        List<Validator.Diagnostic> diags = validate(src);
+
+        assertEquals(1, diags.size(), diags.toString());
+        assertEquals("import-not-found", diags.get(0).getCode());
+        assertEquals(2, diags.get(0).getLine());
+        assertEquals("import path not found: 'a:b/part.md' (written as '${dir}/part.md')", diags.get(0).getMessage());
+    }
+
+    @Test
+    public void testImportPathTheSystemCannotRepresentIsReportedWithTheReason() throws IOException {
+        // NUL is the one character that no supported system accepts in a file name.
+        Path src = writeSource("README.src.md", "# Title\n${widget:import(path='a\0b.md')}\n"
+                + "${widget:import(path='missing.md')}\n");
+
+        List<Validator.Diagnostic> diags = validate(src);
+
+        assertEquals(2, diags.size(), diags.toString());
+        Validator.Diagnostic invalid = diags.get(0);
+        assertTrue(invalid.isError());
+        assertEquals("import-not-found", invalid.getCode());
+        assertEquals(2, invalid.getLine());
+        assertEquals("import path not found: 'a\0b.md'", invalid.getMessage());
+        assertTrue(invalid.getHint().matches("this system does not allow such a path: \\S(?s:.*)"), invalid.getHint());
+        assertEquals("paths are relative to the importing file", diags.get(1).getHint());
     }
 
     @Test
