@@ -955,6 +955,12 @@ two-line head comment from every output file; `<headerText>...</headerText>`
 line breaks. The two parameters are mutually exclusive — passing both
 fails the build with a CLI parse error.
 
+`-Dnrg.skip=true` turns the goal off for one run without editing the POM: it
+logs `Skipping NRG` and does nothing else, so missing templates or an invalid
+configuration do not fail the build either. To turn it off in a profile, set the
+property there: `<nrg.skip>true</nrg.skip>` in `<properties>`. The matching
+parameter is `<skip>`. Needs NRG 1.5 or newer.
+
 > [!NOTE]
 > **Multi-module (aggregator) projects:** the `create-files` goal is declared
 > with `inheritByDefault = false`, so child modules of a `<packaging>pom</packaging>`
@@ -2083,7 +2089,7 @@ Last updated: ${widget:date}
 </td><td>
 
 ```markdown
-Last updated: 31.12.2026 17:12:58
+Last updated: 31.12.2026 21:44:45
 ```
 
 </td></tr>
@@ -2540,7 +2546,7 @@ ${widget:endDetails}
 <details>
 <summary>Advanced</summary>
 
-inner *markdown* and 31.12.2026 17:12:58
+inner *markdown* and 31.12.2026 21:44:45
 
 </details>
 ```
@@ -2692,6 +2698,7 @@ This section summarises the main user-visible changes in each release. For full 
 
 ### Unreleased (1.5-SNAPSHOT)
 
+- **Maven plugin: `-Dnrg.skip=true`** (or `<skip>true</skip>`) turns the `create-files` goal off for one run or in a profile, like `-Dmaven.javadoc.skip` and `-DskipTests` do for their plugins. The goal logs `Skipping NRG` and returns before it looks at its configuration, so templates that are not written yet do not fail the build. Closes [#97](https://github.com/nanolaba/readme-generator/issues/97).
 - **Badges**: `custom` and `license` badges now encode `%`, `#` and `?` in the image URL, so `message='100%'` or `label='C#'` no longer breaks the badge. Values percent-encoded by hand as a workaround are now encoded twice; write them as plain text instead: `100%25` → `100%`, `C%23` → `C#`, `a%20b` → `a b`. Closes [#96](https://github.com/nanolaba/readme-generator/issues/96).
 - **Updated runtime dependencies**: `nanolog` 1.1 → 1.5-SNAPSHOT, `commons-lang3` 3.21.0 → 3.22.0. Log output, `--log-level` / `NRG_LOG_LEVEL` and the stderr-only logging of `--format json` are unchanged. The command-line tool, `--claude-hook` included, keeps nanolog's agent mode off, so a coding agent that runs `nrg` sees the same output as before; `NANOLOG_AGENT=on` turns it on to debug NRG itself. The Maven plugin runs NRG inside the build and leaves agent mode to it: when a coding agent starts the build (`AI_AGENT`, `CLAUDECODE` and similar variables), nanolog adds a `[NANOLOG]` notice and a run summary on stderr and keeps a run log in `target/nanolog/`; `NANOLOG_AGENT=off` turns it off. Closes [#88](https://github.com/nanolaba/readme-generator/issues/88).
 - **Security: `--root` and `--no-env` now cover property values, and the read-only queries and `--claude-hook` respect them and `--offline`**: a template property that uses `${pom.*}`, `${npm.*}`, `${gradle.*}` or `${env.NAME}` was rendered before the settings of the caller applied. A wider `--root` was ignored there and the run failed with `outside the project root`; a narrower one was ignored as well, so the template could still read a descriptor inside the detected root. The properties of an imported file took the directory of that file for the root and could read variables hidden by `--no-env`, `--env-allow` or `--sandbox`. `--manifest`, `--locate` and the other read-only queries did not apply `--root`, `--no-env`, `--env-allow`, `--offline` or `--sandbox` at all, so `--locate` could print the value of a hidden variable or fetch a remote import. `--claude-hook` ignored the same switches and regenerated the files without them. Library users: pass the root and the environment to the new `Generator` / `GeneratorConfig` constructor, because `setProjectRoot` and `setEnvProvider` come too late for property values. Closes [#104](https://github.com/nanolaba/readme-generator/issues/104).

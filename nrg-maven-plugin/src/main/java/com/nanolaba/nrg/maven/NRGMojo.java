@@ -18,9 +18,10 @@ import java.util.List;
  *
  * <p>The Mojo is intentionally a thin shim: parameter values are translated to the
  * matching CLI flags and passed through {@link NRG#run(String...)}. The only logic that
- * lives here is up-front validation of the {@code <widgets>} list (existence, supertype,
- * no-arg constructor) so a misconfigured POM fails fast with a {@code MojoExecutionException}
- * instead of an obscure CLI error per file. {@code <check>} and {@code <validate>} failures
+ * lives here is {@code <skip>}, which returns before anything else, and up-front validation
+ * of the {@code <widgets>} list (existence, supertype, no-arg constructor) so a misconfigured
+ * POM fails fast with a {@code MojoExecutionException} instead of an obscure CLI error per
+ * file. {@code <check>} and {@code <validate>} failures
  * across all template files are aggregated into a single failure at the end so authors see
  * every diagnostic before the build halts.
  *
@@ -106,6 +107,14 @@ public class NRGMojo extends AbstractMojo {
     @Parameter(property = "offline", defaultValue = "false")
     private boolean offline;
 
+    /**
+     * Turns the goal off without editing the POM, for one run or in a profile. The property is
+     * prefixed, unlike the others: every plugin of the build with a bare {@code skip} property
+     * would read {@code -Dskip} as well.
+     */
+    @Parameter(property = "nrg.skip", defaultValue = "false")
+    private boolean skip;
+
     public void setFileNamePattern(String fileNamePattern) {
         this.fileNamePattern = fileNamePattern;
     }
@@ -183,8 +192,17 @@ public class NRGMojo extends AbstractMojo {
         this.offline = offline;
     }
 
+    public void setSkip(boolean skip) {
+        this.skip = skip;
+    }
+
     @Override
     public void execute() throws MojoExecutionException, MojoFailureException {
+        // First of all: a configuration that is not ready yet is a reason to skip the goal.
+        if (skip) {
+            getLog().info("Skipping NRG");
+            return;
+        }
         if (files == null || files.length == 0) {
             getLog().warn("No template files specified");
             return;

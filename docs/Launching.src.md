@@ -628,6 +628,17 @@ fails the build with a CLI parse error.<!--en-->
 взаимно исключающие: если задать оба, сборка падает с ошибкой<!--ru-->
 разбора аргументов CLI.<!--ru-->
 
+`-Dnrg.skip=true` turns the goal off for one run without editing the POM: it<!--en-->
+logs `Skipping NRG` and does nothing else, so missing templates or an invalid<!--en-->
+configuration do not fail the build either. To turn it off in a profile, set the<!--en-->
+property there: `<nrg.skip>true</nrg.skip>` in `<properties>`. The matching<!--en-->
+parameter is `<skip>`. Needs NRG 1.5 or newer.<!--en-->
+`-Dnrg.skip=true` отключает цель на один запуск без правки POM: она пишет в лог<!--ru-->
+`Skipping NRG` и больше ничего не делает, так что ни отсутствующие шаблоны, ни<!--ru-->
+неверная конфигурация сборку тоже не уронят. Чтобы отключить её в профиле, задайте<!--ru-->
+там свойство: `<nrg.skip>true</nrg.skip>` в `<properties>`. Соответствующий<!--ru-->
+параметр — `<skip>`. Нужен NRG 1.5 или новее.<!--ru-->
+
 > [!NOTE]<!--en-->
 > **Multi-module (aggregator) projects:** the `create-files` goal is declared<!--en-->
 > with `inheritByDefault = false`, so child modules of a `<packaging>pom</packaging>`<!--en-->

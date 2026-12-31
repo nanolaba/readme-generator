@@ -26,6 +26,16 @@ class NRGMojoInheritedDescriptorTest {
 
     @Test
     public void testCreateFilesGoalIsNotInheritedByDefault() {
+        String mojoBlock = createFilesGoal();
+
+        assertTrue(mojoBlock.contains("<inheritedByDefault>false</inheritedByDefault>"),
+                "expected <inheritedByDefault>false</inheritedByDefault> for create-files goal " +
+                        "(child modules of an aggregator project must not re-run NRG by default), " +
+                        "but the descriptor block was: " + mojoBlock);
+    }
+
+    /** The {@code <mojo>} block of the {@code create-files} goal in the generated descriptor. */
+    static String createFilesGoal() {
         String descriptor = readDescriptor();
 
         int goalIdx = descriptor.indexOf("<goal>create-files</goal>");
@@ -37,15 +47,11 @@ class NRGMojoInheritedDescriptorTest {
         assertTrue(mojoStart >= 0 && mojoEnd > mojoStart,
                 "could not locate <mojo> block for create-files in plugin.xml");
 
-        String mojoBlock = descriptor.substring(mojoStart, mojoEnd);
-        assertTrue(mojoBlock.contains("<inheritedByDefault>false</inheritedByDefault>"),
-                "expected <inheritedByDefault>false</inheritedByDefault> for create-files goal " +
-                        "(child modules of an aggregator project must not re-run NRG by default), " +
-                        "but the descriptor block was: " + mojoBlock);
+        return descriptor.substring(mojoStart, mojoEnd);
     }
 
-    private String readDescriptor() {
-        try (InputStream in = getClass().getClassLoader()
+    private static String readDescriptor() {
+        try (InputStream in = NRGMojoInheritedDescriptorTest.class.getClassLoader()
                 .getResourceAsStream("META-INF/maven/plugin.xml")) {
             assertNotNull(in, "META-INF/maven/plugin.xml not on the test classpath; " +
                     "rebuild the plugin so maven-plugin-plugin regenerates the descriptor");
