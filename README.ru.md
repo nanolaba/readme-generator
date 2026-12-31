@@ -2088,7 +2088,7 @@ Last updated: ${widget:date}
 </td><td>
 
 ```markdown
-Last updated: 27.12.2026 01:10:40
+Last updated: 31.12.2026 15:45:44
 ```
 
 </td></tr>
@@ -2101,7 +2101,7 @@ ${widget:date(pattern = 'dd.MM.yyyy')}
 </td><td>
 
 ```markdown
-27.12.2026
+31.12.2026
 ```
 
 </td></tr>
@@ -2546,7 +2546,7 @@ ${widget:endDetails}
 <details>
 <summary>Advanced</summary>
 
-inner *markdown* and 27.12.2026 01:10:40
+inner *markdown* and 31.12.2026 15:45:44
 
 </details>
 ```
@@ -2697,6 +2697,7 @@ nrg --classpath my-widgets.jar --widgets com.acme.widgets.Tag,com.acme.widgets.B
 
 ### В разработке (1.5-SNAPSHOT)
 
+- **Бейджи**: в URL изображений для типов `custom` и `license` теперь кодируются символы `%`, `#` и `?`. Если вы обходили ошибку с помощью `message='100%25'`, замените его на `message='100%'`, чтобы на бейдже по-прежнему отображалось `100%`. Закрывает [#96](https://github.com/nanolaba/readme-generator/issues/96).
 - **Обновлены runtime-зависимости**: `nanolog` 1.1 → 1.5-SNAPSHOT, `commons-lang3` 3.21.0 → 3.22.0. Вывод лога, `--log-level` / `NRG_LOG_LEVEL` и логирование только в stderr при `--format json` не изменились. Утилита командной строки, включая `--claude-hook`, держит режим агента nanolog выключенным, так что ИИ-агент, запустивший `nrg`, видит тот же вывод, что и раньше; `NANOLOG_AGENT=on` включает его для отладки самого NRG. Maven-плагин запускает NRG внутри сборки и оставляет режим агента на её усмотрение: когда сборку запускает ИИ-агент (переменные `AI_AGENT`, `CLAUDECODE` и подобные), nanolog добавляет в stderr строку `[NANOLOG]` и сводку запуска и ведёт журнал запуска в `target/nanolog/`; `NANOLOG_AGENT=off` его отключает. Закрывает [#88](https://github.com/nanolaba/readme-generator/issues/88).
 - **`--validate` сообщает, почему шаблон не читается**: корневой шаблон без права на чтение сообщался как `cannot read the template configuration: null`; теперь сообщение — `cannot read README.src.md: access denied` (код `config-error`, как и раньше). Импортируемый шаблон, который нельзя прочитать, раньше молча пропускался: `--validate` проходил, а генерация потом падала; теперь это ошибка `import-unreadable` в строке импорта. Закрывает [#85](https://github.com/nanolaba/readme-generator/issues/85).
 - **Ошибки блочных виджетов печатают маркер так, как он пишется**: ошибки `if`, `details` и пользовательских наследников `BlockWidget` показывали маркер с удвоенными фигурными скобками — `unmatched stray ${{widget:endIf}} at line 3`, — а такого синтаксиса в NRG нет, и скопировать его обратно в шаблон нельзя. Теперь они печатают `${widget:endIf}`. Закрывает [#84](https://github.com/nanolaba/readme-generator/issues/84).
@@ -2836,4 +2837,4 @@ nrg --classpath my-widgets.jar --widgets com.acme.widgets.Tag,com.acme.widgets.B
 
 
 ---
-*Дата последнего обновления: 27.12.2026*
+*Дата последнего обновления: 31.12.2026*

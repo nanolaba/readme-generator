@@ -146,11 +146,27 @@ class BadgeWidgetTest extends DefaultNRGTest {
     }
 
     @Test
+    public void testCustomBadgeEscapesUrlCharactersOnlyInTheImagePath() {
+        String body = render("${widget:badge(type='custom', label='C#', message='100%', color='blue?', url='https://example.org/?a=1#b')}");
+        assertTrue(body.contains("[![C#](https://img.shields.io/badge/C%23-100%25-blue%3F.svg)](https://example.org/?a=1#b)"), body);
+    }
+
+    @Test
+    public void testLicenseBadgeEscapesUrlCharactersButKeepsTheAltText() {
+        String body = render("${widget:badge(type='license', value='A/B-2.0 #1?')}");
+        assertTrue(body.contains("![License: A/B-2.0 #1?](https://img.shields.io/badge/License-A/B--2.0_%231%3F-blue.svg)"), body);
+    }
+
+    @Test
     public void testShieldsEscapeUnit() {
         assertEquals("Apache--2.0", BadgeWidget.shieldsEscape("Apache-2.0"));
         assertEquals("foo__bar", BadgeWidget.shieldsEscape("foo_bar"));
         assertEquals("up_to_date", BadgeWidget.shieldsEscape("up to date"));
         assertEquals("a--b__c_d", BadgeWidget.shieldsEscape("a-b_c d"));
+        assertEquals("100%25", BadgeWidget.shieldsEscape("100%"));
+        assertEquals("a%23b", BadgeWidget.shieldsEscape("a#b"));
+        assertEquals("a%3Fb", BadgeWidget.shieldsEscape("a?b"));
+        assertEquals("100%2525", BadgeWidget.shieldsEscape("100%25"));
     }
 
     // ---------------------------------------------------------------------
