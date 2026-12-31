@@ -107,7 +107,7 @@ More in [Quick start](#quick-start) and [Agent-driven development](#agent-driven
 
 How NRG compares with multilingual-markdown, doctoc, embedme, cog, markdown-magic and others: [Related projects](#related-projects).
 
-The latest stable version is **1.4**; the version under development is **1.5-SNAPSHOT** (see [Changelog](#changelog)).
+The latest stable version is **1.4**; the version under development is **1.5** (see [Changelog](#changelog)).
 
 
 ## Table of contents
@@ -379,7 +379,7 @@ nrg --check -f README.src.md      # exit 1 and a unified diff when files on disk
 
 `--validate`, `--check` and `--stdout` never write files. The exit code tells the agent what to do next: `1` regenerate, `2` fix the template, `64` fix the command ([Exit codes](#exit-codes)). With `--format json` the files and the diagnostics, each with a stable `code` and a `hint` naming the fix, come as one JSON document instead of log lines, see [Machine-readable output](#machine-readable-output). Details: [Validating source templates](#validating-source-templates), [Verifying generated files](#verifying-generated-files-ci-mode).
 
-*1.5-SNAPSHOT:* NRG logs through [nanolog](https://github.com/nanolaba/nanolog). The command-line tool keeps nanolog's agent mode off, so an agent that runs `nrg` sees only what NRG prints; `NANOLOG_AGENT=on` turns it on to debug NRG itself, with a `[NANOLOG]` line and a run summary on stderr and the full log in `.nanolog/` (`target/nanolog/` in a Maven or Gradle project). The Maven plugin runs NRG inside the build and leaves agent mode to it: when an agent starts the build, the `[NANOLOG]` line appears among Maven's output and the log goes to `target/nanolog/`; `NANOLOG_AGENT=off` turns this off.
+*Since 1.5:* NRG logs through [nanolog](https://github.com/nanolaba/nanolog). The command-line tool keeps nanolog's agent mode off, so an agent that runs `nrg` sees only what NRG prints; `NANOLOG_AGENT=on` turns it on to debug NRG itself, with a `[NANOLOG]` line and a run summary on stderr and the full log in `.nanolog/` (`target/nanolog/` in a Maven or Gradle project). The Maven plugin runs NRG inside the build and leaves agent mode to it: when an agent starts the build, the `[NANOLOG]` line appears among Maven's output and the log goes to `target/nanolog/`; `NANOLOG_AGENT=off` turns this off.
 
 ### Instructions for the agent
 
@@ -684,7 +684,7 @@ nrg --check --format json -f README.src.md
 
 ```json
 {
-  "version": "1.5-SNAPSHOT",
+  "version": "1.5",
   "mode": "check",
   "ok": false,
   "exitCode": 1,
@@ -2093,7 +2093,7 @@ Last updated: ${widget:date}
 </td><td>
 
 ```markdown
-Last updated: 31.12.2026 22:14:12
+Last updated: 31.12.2026 22:14:39
 ```
 
 </td></tr>
@@ -2550,7 +2550,7 @@ ${widget:endDetails}
 <details>
 <summary>Advanced</summary>
 
-inner *markdown* and 31.12.2026 22:14:12
+inner *markdown* and 31.12.2026 22:14:39
 
 </details>
 ```
@@ -2700,7 +2700,7 @@ Other tools that generate or update Markdown. ✅ = supported, ➖ = partial, �
 
 This section summarises the main user-visible changes in each release. For full details, see the git history.
 
-### Unreleased (1.5-SNAPSHOT)
+### 1.5
 
 - **Maven plugin: `-Dnrg.skip=true`** (or `<skip>true</skip>`) turns the `create-files` goal off for one run or in a profile, like `-Dmaven.javadoc.skip` and `-DskipTests` do for their plugins. The goal logs `Skipping NRG` and returns before it looks at its configuration, so templates that are not written yet do not fail the build. Closes [#97](https://github.com/nanolaba/readme-generator/issues/97).
 - **The Maven plugin follows `mvn -q` and `mvn -X`**: a quiet build still printed an `INFO` line for every generated file, and `-X` added nothing from NRG. When neither `<logLevel>` nor `NRG_LOG_LEVEL` is set, the plugin now takes the level from Maven: `-q` leaves only errors, `-X` adds debug messages. The diffs of `<check>` and the diagnostics of `<validate>` are printed as before. To keep the `INFO` lines in a quiet build, set `-DlogLevel=info`. Closes [#98](https://github.com/nanolaba/readme-generator/issues/98).

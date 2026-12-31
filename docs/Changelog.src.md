@@ -3,7 +3,7 @@
 This section summarises the main user-visible changes in each release. For full details, see the git history.<!--en-->
 В разделе перечислены основные пользовательские изменения в каждой версии. Подробности — в истории коммитов.<!--ru-->
 
-### ${en:'Unreleased', ru:'В разработке'} (${devVersion})<!--toc.ignore-->
+### 1.5<!--toc.ignore-->
 
 - **Maven plugin: `-Dnrg.skip=true`** (or `<skip>true</skip>`) turns the `create-files` goal off for one run or in a profile, like `-Dmaven.javadoc.skip` and `-DskipTests` do for their plugins. The goal logs `Skipping NRG` and returns before it looks at its configuration, so templates that are not written yet do not fail the build. Closes [#97](https://github.com/nanolaba/readme-generator/issues/97).<!--en-->
 - **Maven-плагин: `-Dnrg.skip=true`** (или `<skip>true</skip>`) отключает цель `create-files` на один запуск или в профиле, как `-Dmaven.javadoc.skip` и `-DskipTests` у своих плагинов. Цель пишет в лог `Skipping NRG` и завершается, не заглядывая в свою конфигурацию, поэтому ещё не написанные шаблоны не роняют сборку. Закрывает [#97](https://github.com/nanolaba/readme-generator/issues/97).<!--ru-->

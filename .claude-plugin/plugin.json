@@ -1,6 +1,6 @@
 {
   "name": "nrg",
-  "version": "1.4",
+  "version": "1.5",
   "description": "Nanolaba Readme Generator for Claude Code: the NRG skill with the template syntax, a hook that refuses edits of generated files and names the template instead, and a hook that validates and regenerates after a template changes.",
   "author": {
     "name": "Nanolaba",
