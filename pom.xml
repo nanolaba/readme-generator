@@ -39,9 +39,10 @@
 
         <!-- libs-->
         <nanolaba-sugar.version>1.0</nanolaba-sugar.version>
-        <!-- A SNAPSHOT on purpose: NRG is a proving ground for nanolog. It comes from the Sonatype
-             snapshot repository declared below; switch to a release before releasing NRG. -->
-        <nanolaba-nanolog.version>1.5-SNAPSHOT</nanolaba-nanolog.version>
+        <!-- NRG is a proving ground for nanolog and may take its SNAPSHOT between releases. That needs the
+             Sonatype snapshot repository (https://central.sonatype.com/repository/maven-snapshots) in
+             <repositories>; release-preflight.sh refuses to release NRG with a SNAPSHOT. -->
+        <nanolaba-nanolog.version>1.4.2</nanolaba-nanolog.version>
 
         <junit5.version>5.14.5</junit5.version>
         <commons-cli.version>1.11.0</commons-cli.version>
@@ -94,21 +95,6 @@
         <url>https://github.com/nanolaba/readme-generator</url>
         <connection>scm:git:git://github.com/nanolaba/readme-generator.git</connection>
     </scm>
-
-    <repositories>
-        <!-- Needed only while nanolaba-nanolog.version is a SNAPSHOT. -->
-        <repository>
-            <id>central.sonatype.com-snapshot</id>
-            <url>https://central.sonatype.com/repository/maven-snapshots</url>
-            <releases>
-                <enabled>false</enabled>
-            </releases>
-            <snapshots>
-                <enabled>true</enabled>
-                <updatePolicy>always</updatePolicy>
-            </snapshots>
-        </repository>
-    </repositories>
 
     <dependencyManagement>
         <dependencies>

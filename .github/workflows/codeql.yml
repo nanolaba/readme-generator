@@ -1,6 +1,6 @@
 # CodeQL: static analysis of the Java sources and of the workflows and nrg-action/action.yml; the alerts go
 # to the Security tab of the repository. Build mode none reads the sources without Maven, so the analysis
-# does not depend on the build or on the nanolog SNAPSHOT.
+# does not depend on the build.
 name: CodeQL
 
 on:
