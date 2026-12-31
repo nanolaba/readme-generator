@@ -186,8 +186,11 @@ public class BadgeWidget extends DefaultWidget {
      * Encodes a label fragment for shields.io path-segment style: dashes are doubled,
      * underscores are doubled, and spaces become underscores — mirroring the rules at
      * <a href="https://shields.io/badges/static-badge">shields.io static-badge</a>.
+     * Escape literal percent signs before encoding the query and fragment delimiters
+     * so the percent signs introduced by those escapes survive.
      */
     static String shieldsEscape(String s) {
-        return s.replace("-", "--").replace("_", "__").replace(" ", "_");
+        return s.replace("-", "--").replace("_", "__").replace(" ", "_")
+                .replace("%", "%25").replace("#", "%23").replace("?", "%3F");
     }
 }
