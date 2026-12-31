@@ -105,8 +105,8 @@ public final class Validator {
                 return diagnostics;
             }
             try {
-                rootConfig = new GeneratorConfig(rootSourceFile, body, extraWidgets);
-                rootConfig.setProjectRoot(projectRoot);
+                rootConfig = new GeneratorConfig(rootSourceFile, body, extraWidgets,
+                        null, null, null, null, projectRoot);
             } catch (RuntimeException e) {
                 error(rootSourceFile, 0, "config-error",
                         "cannot read the template configuration: " + e.getMessage(), null);

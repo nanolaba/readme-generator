@@ -213,7 +213,7 @@ public class TableOfContentsWidget extends DefaultWidget {
      */
     private static String renderForHeadingScan(GeneratorConfig config, String language) {
         Generator generator = new Generator(config.getSourceFile(), config.getSourceFileBody(),
-                config.getCallerWidgets());
+                config.getCallerWidgets(), config.getEnvProvider(), null, null, null, config.getProjectRoot());
         GeneratorConfig scan = generator.getConfig();
         scan.setRootGenerator(false);
         config.passRunContextTo(scan);

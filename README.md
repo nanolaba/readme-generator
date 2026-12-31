@@ -2081,7 +2081,7 @@ Last updated: ${widget:date}
 </td><td>
 
 ```markdown
-Last updated: 31.12.2026 11:54:54
+Last updated: 31.12.2026 17:12:52
 ```
 
 </td></tr>
@@ -2538,7 +2538,7 @@ ${widget:endDetails}
 <details>
 <summary>Advanced</summary>
 
-inner *markdown* and 31.12.2026 11:54:55
+inner *markdown* and 31.12.2026 17:12:52
 
 </details>
 ```
@@ -2692,6 +2692,7 @@ This section summarises the main user-visible changes in each release. For full 
 
 - **Badges**: `custom` and `license` badges now encode `%`, `#` and `?` in the image URL, so `message='100%'` or `label='C#'` no longer breaks the badge. Values percent-encoded by hand as a workaround are now encoded twice; write them as plain text instead: `100%25` → `100%`, `C%23` → `C#`, `a%20b` → `a b`. Closes [#96](https://github.com/nanolaba/readme-generator/issues/96).
 - **Updated runtime dependencies**: `nanolog` 1.1 → 1.5-SNAPSHOT, `commons-lang3` 3.21.0 → 3.22.0. Log output, `--log-level` / `NRG_LOG_LEVEL` and the stderr-only logging of `--format json` are unchanged. The command-line tool, `--claude-hook` included, keeps nanolog's agent mode off, so a coding agent that runs `nrg` sees the same output as before; `NANOLOG_AGENT=on` turns it on to debug NRG itself. The Maven plugin runs NRG inside the build and leaves agent mode to it: when a coding agent starts the build (`AI_AGENT`, `CLAUDECODE` and similar variables), nanolog adds a `[NANOLOG]` notice and a run summary on stderr and keeps a run log in `target/nanolog/`; `NANOLOG_AGENT=off` turns it off. Closes [#88](https://github.com/nanolaba/readme-generator/issues/88).
+- **Security: `--root` and `--no-env` now cover property values too**: a template property that uses `${pom.*}`, `${npm.*}`, `${gradle.*}` or `${env.NAME}` was rendered before the settings of the caller applied. A wider `--root` was ignored there and the run failed with `outside the project root`; a narrower one was ignored as well, so the template could still read a descriptor inside the detected root. The properties of an imported file took the directory of that file for the root and could read variables hidden by `--no-env`, `--env-allow` or `--sandbox`. `--manifest`, `--locate` and the other read-only queries did not apply `--root` at all. Library users: pass the root and the environment to the new `Generator` / `GeneratorConfig` constructor, because `setProjectRoot` and `setEnvProvider` come too late for property values. Closes [#104](https://github.com/nanolaba/readme-generator/issues/104).
 - **`--validate` says why a template cannot be read**: a root template without read permission was reported as `cannot read the template configuration: null`; the message is now `cannot read README.src.md: access denied` (code `config-error`, as before). An imported template that cannot be read used to be skipped without a word, so `--validate` passed and the generation failed afterwards; it is now an `import-unreadable` error at the line of the import. Closes [#85](https://github.com/nanolaba/readme-generator/issues/85).
 - **Block widget errors print the marker as it is written**: the errors of `if`, `details` and custom `BlockWidget` subclasses showed the marker with doubled braces — `unmatched stray ${{widget:endIf}} at line 3` — which is not NRG syntax and cannot be copied back into a template. They now print `${widget:endIf}`. Closes [#84](https://github.com/nanolaba/readme-generator/issues/84).
 - **An output directory that cannot be created fails the run**: when the directory of an output file could not be created, NRG logged the error and added a `generation-failed` diagnostic but still exited `0`, and `--format json` reported `"ok": true` next to that error. The run now exits `2`, as for any other write failure; the outputs of the other languages are still written. Closes [#82](https://github.com/nanolaba/readme-generator/issues/82).

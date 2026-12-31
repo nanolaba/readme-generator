@@ -99,7 +99,23 @@ public class GeneratorConfig {
     public GeneratorConfig(File sourceFile, String templateText, List<NRGWidget> widgets,
                            Function<String, String> envProvider, PomReader pomReader,
                            NpmReader npmReader, GradleReader gradleReader) {
+        this(sourceFile, templateText, widgets, envProvider, pomReader, npmReader, gradleReader, null);
+    }
+
+    /**
+     * The constructor to use when the caller restricts the template. Property values are
+     * rendered while the config is being built, so an environment or a project root set
+     * afterwards comes too late for {@code <!--@key=${env.NAME}-->} and
+     * {@code <!--@key=${pom.version}-->}.
+     *
+     * @param envProvider lookup behind {@code ${env.NAME}}; {@code null} reads the environment of the process
+     * @param projectRoot directory the template is confined to; {@code null} detects it (see {@link ProjectRoot})
+     */
+    public GeneratorConfig(File sourceFile, String templateText, List<NRGWidget> widgets,
+                           Function<String, String> envProvider, PomReader pomReader,
+                           NpmReader npmReader, GradleReader gradleReader, File projectRoot) {
         this.sourceFile = sourceFile;
+        this.projectRoot = projectRoot;
         this.templateText = templateText;
         this.sourceFileBody = IgnoreBlockStripper.strip(templateText);
         this.rootSourceFile = sourceFile;
@@ -341,6 +357,10 @@ public class GeneratorConfig {
         return projectRoot;
     }
 
+    /**
+     * Applies to what is resolved from now on. The template's own property values were
+     * rendered by the constructor; to confine them too, pass the root there.
+     */
     public void setProjectRoot(File projectRoot) {
         this.projectRoot = projectRoot;
     }
@@ -505,7 +525,8 @@ public class GeneratorConfig {
      * descriptor paths and properties of a fragment exactly as generation does.
      */
     public GeneratorConfig forImportedTemplate(File importedFile, String body, List<NRGWidget> widgets) {
-        GeneratorConfig child = new GeneratorConfig(importedFile, body, widgets);
+        GeneratorConfig child = new GeneratorConfig(importedFile, body, widgets,
+                envProvider, null, null, null, getProjectRoot());
         passRunContextTo(child);
         getProperties().forEach((key, value) -> {
             if (!child.getProperties().containsKey(key)) {

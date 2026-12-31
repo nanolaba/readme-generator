@@ -422,12 +422,9 @@ public class NRG {
         if (noHeaderFlag && headerTextValue != null) {
             throw new ParseException("--no-header and --header-text are mutually exclusive");
         }
-        File rootDir = null;
-        if (cmd.hasOption(root)) {
-            rootDir = new File(cmd.getOptionValue(root));
-            if (!rootDir.isDirectory()) {
-                throw new ParseException("--root is not a directory: " + rootDir.getAbsolutePath());
-            }
+        File rootDir = cmd.hasOption(root) ? new File(cmd.getOptionValue(root)) : null;
+        if (rootDir != null && !rootDir.isDirectory()) {
+            throw new ParseException("--root is not a directory: " + rootDir.getAbsolutePath());
         }
         boolean sandboxFlag = cmd.hasOption(sandbox);
         if (sandboxFlag && cmd.hasOption(allowExec)) {
@@ -460,7 +457,7 @@ public class NRG {
             if (ruleSources == null) {
                 return EXIT_USAGE;
             }
-            return ioCommand("Cannot write the agent rules", () -> new ManifestCommand(sourceCharset, runWidgets)
+            return ioCommand("Cannot write the agent rules", () -> new ManifestCommand(sourceCharset, runWidgets, new File("."), rootDir)
                     .load(ruleSources)
                     .agentRules(cmd.hasOption(write) ? new File(cmd.getOptionValue(write)) : null, checkMode));
         }
@@ -482,7 +479,7 @@ public class NRG {
         }
         if (queryModes == 1) {
             return ioCommand("Cannot list the templates", () -> {
-                ManifestCommand query = new ManifestCommand(sourceCharset, runWidgets).load(sources);
+                ManifestCommand query = new ManifestCommand(sourceCharset, runWidgets, new File("."), rootDir).load(sources);
                 if (cmd.hasOption(locate)) {
                     return query.printLocate(cmd.getOptionValue(locate), outputFormat);
                 }
@@ -512,7 +509,7 @@ public class NRG {
         boolean failFastFlag = cmd.hasOption(failFast);
         int totalOutputs = 0;
         if (toStdout) {
-            totalOutputs = countTotalOutputs(sources, sourceCharset, runWidgets, langValue);
+            totalOutputs = countTotalOutputs(sources, sourceCharset, runWidgets, langValue, envProvider, rootDir);
         }
         int aggregateCode = EXIT_OK;
         MatchTracker checkMatchTracker = new MatchTracker();
@@ -626,11 +623,12 @@ public class NRG {
      * {@link Generator#getResult(String)} and is performed exactly once per language.
      */
     private static int countTotalOutputs(List<File> sources, Charset charset, List<NRGWidget> widgets,
-                                         String languageFilter) {
+                                         String languageFilter,
+                                         GeneratorConfig.RestrictedEnvProvider envProvider, File rootDir) {
         int total = 0;
         for (File f : sources) {
             try {
-                Generator probe = new Generator(f, charset, widgets);
+                Generator probe = confinedGenerator(f, charset, widgets, envProvider, rootDir);
                 List<String> declared = probe.getConfig().getLanguages();
                 if (languageFilter != null) {
                     if (declared.contains(languageFilter)) {
@@ -835,24 +833,28 @@ public class NRG {
     }
 
     /**
-     * A generator for {@code sourceFile} with every caller-side setting applied.
+     * A generator that knows what the caller allows the template to read before it reads the
+     * first property value.
      *
      * <p>A restricted {@code envProvider} is all {@link GeneratorConfig#isEnvRestricted()} needs:
      * the config recognises its type, from construction on.
      */
+    private static Generator confinedGenerator(File sourceFile, Charset charset, List<NRGWidget> widgets,
+                                               GeneratorConfig.RestrictedEnvProvider envProvider,
+                                               File rootDir) throws IOException {
+        return new Generator(sourceFile, FileUtils.readFileToString(sourceFile, charset), widgets,
+                envProvider, null, null, null, rootDir);
+    }
+
+    /** A generator for {@code sourceFile} with every caller-side setting applied. */
     private static Generator newGenerator(File sourceFile, Charset charset, List<NRGWidget> widgets,
                                           GeneratorConfig.RestrictedEnvProvider envProvider, boolean offline,
                                           File rootDir,
                                           String fileNamePatternOverride, String defaultLangFileNamePatternOverride,
                                           boolean noHeaderOverride, String headerTextOverride) throws IOException {
-        Generator generator = envProvider == null
-                ? new Generator(sourceFile, charset, widgets)
-                : new Generator(sourceFile, FileUtils.readFileToString(sourceFile, charset), widgets, envProvider);
+        Generator generator = confinedGenerator(sourceFile, charset, widgets, envProvider, rootDir);
         GeneratorConfig config = generator.getConfig();
         config.setOffline(offline);
-        if (rootDir != null) {
-            config.setProjectRoot(rootDir);
-        }
         if (fileNamePatternOverride != null) {
             config.getProperties().setProperty(NRGConstants.PROPERTY_FILE_NAME_PATTERN, fileNamePatternOverride);
         }

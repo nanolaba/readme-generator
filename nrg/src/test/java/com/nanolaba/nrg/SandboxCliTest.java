@@ -56,6 +56,26 @@ public class SandboxCliTest extends DefaultNRGTest {
     }
 
     @Test
+    public void testNoEnvCoversPropertiesOfAnImportedFile() throws IOException {
+        String name = someSetVariable();
+        Files.write(tempDir.resolve("part.src.md"),
+                ("<!--@copied=${env." + name + ":hidden}-->\n[${copied}]\n").getBytes(StandardCharsets.UTF_8));
+        String body = "${widget:import(path='part.src.md')}\n";
+
+        assertFalse(render(body).contains("[hidden]"), "visible without restrictions");
+        assertTrue(render(body, "--no-env").contains("[hidden]"));
+    }
+
+    @Test
+    public void testNoEnvCoversPropertiesInTheTableOfContentsPass() throws IOException {
+        String name = someSetVariable();
+        String body = "<!--@copied=${env." + name + ":hidden}-->\n${widget:toc}\n## Value ${copied}\n";
+
+        assertFalse(render(body).contains("- [Value hidden]"), "visible without restrictions");
+        assertTrue(render(body, "--no-env").contains("- [Value hidden]"));
+    }
+
+    @Test
     public void testEnvAllowListsNamesAndPrefixes() throws IOException {
         String name = someSetVariable();
         String value = System.getenv(name);

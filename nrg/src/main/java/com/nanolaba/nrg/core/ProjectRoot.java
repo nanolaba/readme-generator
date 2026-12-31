@@ -17,7 +17,7 @@ import java.nio.file.Path;
  *
  * <p>The root is never taken from the template itself. Unless the caller sets one
  * ({@code --root} on the CLI, {@code <root>} in the Maven plugin,
- * {@link GeneratorConfig#setProjectRoot(File)} in code) it is detected from the root
+ * a {@link Generator} constructor argument in code) it is detected from the root
  * source file: the nearest ancestor directory that contains a {@code .git} entry, or the
  * source file's own directory when there is none. Paths are compared after following
  * every link the way the operating system will (see {@link #canonical(File)}), so a

@@ -13,6 +13,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -188,6 +189,116 @@ class ProjectRootBoundaryTest extends DefaultNRGTest {
 
         assertEquals(0, NRG.run("-f", src.toString(), "--stdout", "--root", tmp.toString()));
         assertTrue(getOutAndClear().contains("[TOP-SECRET"));
+    }
+
+    /** Each descriptor kind read through a property of the template, not through its body. */
+    private static final String[] DESCRIPTOR_PROPERTIES = {
+            "<!--@nrg.pom.path=../outside/pom.xml-->\n<!--@v=${pom.version}-->\n",
+            "<!--@nrg.npm.path=../outside/package.json-->\n<!--@v=${npm.version}-->\n",
+            "<!--@nrg.gradle.path=../outside-->\n<!--@v=${gradle.signing.password}-->\n"
+    };
+
+    @Test
+    void cliRootOptionWidensTheBoundaryForPropertyValues() throws IOException {
+        Path src = repo.resolve("README.src.md");
+        for (String properties : DESCRIPTOR_PROPERTIES) {
+            write(src, properties + "[${v}]\n");
+
+            assertEquals(NRG.EXIT_OK, NRG.run("-f", src.toString(), "--stdout", "--root", tmp.toString()), properties);
+            assertTrue(getOutAndClear().contains("-SECRET]"), properties);
+            assertEquals(NRG.EXIT_OK, NRG.run("-f", src.toString(), "--validate", "--root", tmp.toString()), properties);
+        }
+    }
+
+    @Test
+    void cliRootOptionNarrowsTheBoundaryForPropertyValues() throws IOException {
+        // The detected root is <tmp>, which holds the descriptors; --root takes them away.
+        Files.createDirectories(tmp.resolve(".git"));
+        Path src = repo.resolve("README.src.md");
+        for (String properties : DESCRIPTOR_PROPERTIES) {
+            write(src, properties + "[${v}]\n");
+
+            assertEquals(NRG.EXIT_TEMPLATE_ERROR,
+                    NRG.run("-f", src.toString(), "--stdout", "--root", repo.toString()), properties);
+            assertFalse(getOutAndClear().contains("-SECRET]"), properties);
+            assertEquals(NRG.EXIT_TEMPLATE_ERROR,
+                    NRG.run("-f", src.toString(), "--validate", "--root", repo.toString()), properties);
+        }
+    }
+
+    @Test
+    void propertiesOfAnImportedFileUseTheRootOfTheImportingTemplate() throws IOException {
+        // No .git: the root is the directory of README.src.md, not that of the imported file.
+        Files.createDirectories(repo.resolve("docs"));
+        write(repo.resolve("pom.xml"), "<project><version>9.9</version></project>");
+        write(repo.resolve("docs/part.src.md"),
+                "<!--@nrg.pom.path=../pom.xml-->\n<!--@v=${pom.version}-->\n[${v}]\n");
+        Path src = repo.resolve("README.src.md");
+        write(src, "${widget:import(path='docs/part.src.md')}\n");
+
+        assertEquals(NRG.EXIT_OK, NRG.run("-f", src.toString(), "--stdout"));
+        assertTrue(getOutAndClear().contains("[9.9]"));
+        assertEquals(NRG.EXIT_OK, NRG.run("-f", src.toString(), "--validate"));
+    }
+
+    @Test
+    void cliRootOptionNarrowsTheBoundaryForPropertiesOfAnImportedFile() throws IOException {
+        Files.createDirectories(tmp.resolve(".git"));
+        write(repo.resolve("part.src.md"), DESCRIPTOR_PROPERTIES[0] + "[${v}]\n");
+        Path src = repo.resolve("README.src.md");
+        write(src, "${widget:import(path='part.src.md')}\n");
+
+        assertEquals(NRG.EXIT_TEMPLATE_ERROR, NRG.run("-f", src.toString(), "--stdout", "--root", repo.toString()));
+        assertFalse(getOutAndClear().contains("POM-SECRET"));
+    }
+
+    @Test
+    void cliRootOptionAppliesToTheTableOfContentsPass() throws IOException {
+        Path src = repo.resolve("README.src.md");
+        write(src, DESCRIPTOR_PROPERTIES[0] + "${widget:toc}\n## Release ${v}\n");
+
+        assertEquals(NRG.EXIT_OK, NRG.run("-f", src.toString(), "--stdout", "--root", tmp.toString()));
+        assertTrue(getOutAndClear().contains("- [Release POM-SECRET]"));
+    }
+
+    @Test
+    void cliRootOptionAppliesToTheOutputCountOfStdout() throws IOException {
+        // Two languages on stdout are told apart by a header per output; a template that could
+        // not be read while counting used to count as one output and lost the headers.
+        Path src = repo.resolve("README.src.md");
+        write(src, "<!--@nrg.languages=en,ru-->\n[${v}]\n");
+        assertEquals(NRG.EXIT_OK, NRG.run("-f", src.toString(), "--stdout"));
+        long headers = separators(getOutAndClear());
+        assertEquals(2, headers);
+
+        write(src, "<!--@nrg.languages=en,ru-->\n" + DESCRIPTOR_PROPERTIES[0] + "[${v}]\n");
+        assertEquals(NRG.EXIT_OK, NRG.run("-f", src.toString(), "--stdout", "--root", tmp.toString()));
+        assertEquals(headers, separators(getOutAndClear()));
+    }
+
+    private static long separators(String out) {
+        return Arrays.stream(out.split("\\R")).filter(line -> line.startsWith("=== ")).count();
+    }
+
+    @Test
+    void cliRootOptionAppliesToTheReadOnlyQueries() throws IOException {
+        Path src = repo.resolve("README.src.md");
+        write(src, "<!--@nrg.variants=a,b-->\n<!--@nrg.fileNamePattern=<base>.<variant>.md-->\n"
+                + DESCRIPTOR_PROPERTIES[0] + "[${v}]\n");
+        String output = repo.resolve("README.a.md").toString();
+
+        assertEquals(NRG.EXIT_OK, NRG.run("--manifest", "--root", tmp.toString(), src.toString()));
+        assertTrue(getOutAndClear().contains("README.b.md"));
+        // Only the JSON form of --locate prints the rendered text of the line.
+        assertEquals(NRG.EXIT_OK, NRG.run("--locate", output + ":3", "--format", "json",
+                "--root", tmp.toString(), src.toString()));
+        assertTrue(getOutAndClear().contains("[POM-SECRET]"));
+
+        Files.createDirectories(tmp.resolve(".git"));
+        assertNotEquals(NRG.EXIT_OK, NRG.run("--locate", output + ":3", "--format", "json",
+                "--root", repo.toString(), src.toString()));
+        assertFalse(getOutAndClear().contains("[POM-SECRET]"));
+        assertTrue(getErrAndClear().contains("nrg.pom.path is outside the project root"));
     }
 
     @Test

@@ -563,7 +563,8 @@ public class ImportWidget extends DefaultWidget {
     private static class InMemoryImportedFileGenerator extends Generator {
         InMemoryImportedFileGenerator(File sourceFile, String body, Config widgetConfig, GeneratorConfig parentConfig) {
             // An imported template sees the same widgets as the template that imports it.
-            super(sourceFile, body, parentConfig.getInheritableWidgets());
+            super(sourceFile, body, parentConfig.getInheritableWidgets(),
+                    parentConfig.getEnvProvider(), null, null, null, parentConfig.getProjectRoot());
             getConfig().setRootGenerator(false);
             getConfig().setLanguages(parentConfig.getLanguages());
             getConfig().setDefaultLanguage(parentConfig.getDefaultLanguage());

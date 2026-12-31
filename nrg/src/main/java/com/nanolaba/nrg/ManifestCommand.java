@@ -44,18 +44,28 @@ final class ManifestCommand {
     private final Charset charset;
     private final List<NRGWidget> widgets;
     private final File workingDirectory;
+    private final File projectRoot;
     private final List<TemplateManifest> manifests = new ArrayList<>();
     private boolean loadFailed;
 
-    ManifestCommand(Charset charset, List<NRGWidget> widgets) {
-        this(charset, widgets, new File("."));
+    ManifestCommand(Charset charset, List<NRGWidget> widgets, File workingDirectory) {
+        this(charset, widgets, workingDirectory, null);
     }
 
-    /** @param workingDirectory where templates are discovered and what printed paths are relative to */
-    ManifestCommand(Charset charset, List<NRGWidget> widgets, File workingDirectory) {
+    /**
+     * @param workingDirectory where templates are discovered and what printed paths are relative to
+     * @param projectRoot      the {@code --root} of the caller; {@code null} detects one per template
+     */
+    ManifestCommand(Charset charset, List<NRGWidget> widgets, File workingDirectory, File projectRoot) {
         this.charset = charset;
         this.widgets = widgets;
         this.workingDirectory = workingDirectory.getAbsoluteFile();
+        this.projectRoot = projectRoot;
+    }
+
+    private Generator newGenerator(File source) throws IOException {
+        return new Generator(source, FileUtils.readFileToString(source, charset), widgets,
+                null, null, null, null, projectRoot);
     }
 
     /** Loads the manifests of {@code sources}, or of the discovered root templates when it is empty. */
@@ -68,13 +78,13 @@ final class ManifestCommand {
                 continue;
             }
             try {
-                Generator generator = new Generator(source, charset, widgets);
+                Generator generator = newGenerator(source);
                 List<String> variants = generator.getConfig().getVariants();
                 if (variants.isEmpty()) {
                     manifests.add(TemplateManifest.of(generator, charset));
                 }
                 for (String variant : variants) {
-                    Generator forVariant = new Generator(source, charset, widgets);
+                    Generator forVariant = newGenerator(source);
                     forVariant.getConfig().setVariant(variant);
                     manifests.add(TemplateManifest.of(forVariant, charset));
                 }
@@ -198,7 +208,7 @@ final class ManifestCommand {
     private int locate(TemplateManifest m, String language, File output, int first, int last, RunReport.Format format) {
         GenerationResult result;
         try {
-            Generator generator = new Generator(m.getSource(), charset, widgets);
+            Generator generator = newGenerator(m.getSource());
             generator.getConfig().setVariant(m.getVariant());
             generator.getConfig().setCollectSourceMap(true);
             result = generator.getResult(language);

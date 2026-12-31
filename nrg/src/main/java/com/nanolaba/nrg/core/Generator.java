@@ -71,8 +71,18 @@ public class Generator {
     public Generator(File sourceFile, String sourceBody, List<NRGWidget> widgets,
                      Function<String, String> envProvider, PomReader pomReader,
                      NpmReader npmReader, GradleReader gradleReader) {
+        this(sourceFile, sourceBody, widgets, envProvider, pomReader, npmReader, gradleReader, null);
+    }
+
+    /**
+     * Takes the environment and the project root up front, so that they also apply to the
+     * property values of the template; see the matching {@link GeneratorConfig} constructor.
+     */
+    public Generator(File sourceFile, String sourceBody, List<NRGWidget> widgets,
+                     Function<String, String> envProvider, PomReader pomReader,
+                     NpmReader npmReader, GradleReader gradleReader, File projectRoot) {
         config = new GeneratorConfig(sourceFile, sourceBody, widgets,
-                envProvider, pomReader, npmReader, gradleReader);
+                envProvider, pomReader, npmReader, gradleReader, projectRoot);
     }
 
     protected void generateContents() {
