@@ -2,7 +2,6 @@ package com.nanolaba.nrg;
 
 import com.nanolaba.nrg.core.TemplateManifest;
 import com.nanolaba.nrg.core.json.MinimalJsonParser;
-import com.nanolaba.nrg.widgets.NRGWidget;
 import org.apache.commons.io.IOUtils;
 
 import java.io.ByteArrayOutputStream;
@@ -10,7 +9,6 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.PrintStream;
-import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -37,18 +35,23 @@ import java.util.function.Function;
  */
 final class ClaudeHook {
 
-    private final Charset charset;
-    private final List<NRGWidget> widgets;
+    private final Function<File, ManifestCommand> templatesOf;
+    private final List<String> restrictions;
     private final Function<String, String> env;
 
-    ClaudeHook(Charset charset, List<NRGWidget> widgets) {
-        this(charset, widgets, System::getenv);
+    /**
+     * @param templatesOf  reads the templates of a project directory, under the same restrictions
+     * @param restrictions the {@code --root}, {@code --sandbox} and similar arguments the hook was
+     *                     started with; the validation and the regeneration it runs get them too
+     */
+    ClaudeHook(Function<File, ManifestCommand> templatesOf, List<String> restrictions) {
+        this(templatesOf, restrictions, System::getenv);
     }
 
     /** @param env environment lookup; the project directory comes from {@code CLAUDE_PROJECT_DIR} */
-    ClaudeHook(Charset charset, List<NRGWidget> widgets, Function<String, String> env) {
-        this.charset = charset;
-        this.widgets = widgets;
+    ClaudeHook(Function<File, ManifestCommand> templatesOf, List<String> restrictions, Function<String, String> env) {
+        this.templatesOf = templatesOf;
+        this.restrictions = restrictions;
         this.env = env;
     }
 
@@ -64,7 +67,7 @@ final class ClaudeHook {
             }
             File projectDir = projectDirectory(event);
             File file = new File(path).isAbsolute() ? new File(path) : new File(projectDir, path);
-            ManifestCommand project = new ManifestCommand(charset, widgets, projectDir).load(Collections.emptyList());
+            ManifestCommand project = templatesOf.apply(projectDir).load(Collections.emptyList());
             if ("pre-edit".equals(mode)) {
                 return preEdit(project, file);
             }
@@ -110,7 +113,7 @@ final class ClaudeHook {
         if (affected.isEmpty()) {
             return NRG.EXIT_OK;
         }
-        List<String> validate = new ArrayList<>();
+        List<String> validate = new ArrayList<>(restrictions);
         Collections.addAll(validate, "--validate", "--log-level", "error");
         validate.addAll(affected);
         Captured check = runQuietly(validate);
@@ -119,7 +122,7 @@ final class ClaudeHook {
             System.err.print(check.err);
             return 2;
         }
-        List<String> generate = new ArrayList<>();
+        List<String> generate = new ArrayList<>(restrictions);
         Collections.addAll(generate, "--format", "json", "--log-level", "error");
         generate.addAll(affected);
         Captured generated = runQuietly(generate);

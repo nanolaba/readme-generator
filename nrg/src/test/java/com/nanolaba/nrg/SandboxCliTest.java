@@ -27,7 +27,7 @@ public class SandboxCliTest extends DefaultNRGTest {
     }
 
     /** The same, with a value that can be a part of a file name. */
-    private static String someSetVariableForAFileName() {
+    static String someSetVariableForAFileName() {
         return someSetVariable("[A-Za-z0-9_.-]+");
     }
 

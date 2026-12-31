@@ -335,7 +335,9 @@ public class NRG {
         if (outputFormat == null) {
             throw new ParseException("Invalid format: '" + cmd.getOptionValue(format) + "' (expected text|json|github)");
         }
-        applyLogLevel(resolveLogLevel(cmd.getOptionValue(logLevel)), outputFormat == RunReport.Format.JSON);
+        // Claude Code parses the whole stdout of a hook as JSON.
+        applyLogLevel(resolveLogLevel(cmd.getOptionValue(logLevel)),
+                outputFormat == RunReport.Format.JSON || cmd.hasOption(claudeHook));
 
         if (cmd.hasOption(version)) {
             printVersion();
@@ -348,17 +350,34 @@ public class NRG {
             printHelp(options);
             return 0;
         }
-        if (cmd.hasOption(claudeHook)) {
-            List<NRGWidget> hookWidgets = new ArrayList<>(additionalWidgets);
-            return new ClaudeHook(cmd.getParsedOptionValue(charset, DEFAULT_CHARSET), hookWidgets)
-                    .run(cmd.getOptionValue(claudeHook), System.in);
-        }
         if (cmd.hasOption(initWrapper)) {
             return ioCommand("Cannot write the wrapper files", () -> new WrapperInstaller().install(new File("."),
                     cmd.getOptionValue(wrapperVersion), cmd.getOptionValue(wrapperSha256)));
         }
         if (cmd.hasOption(wrapperVersion) || cmd.hasOption(wrapperSha256)) {
             throw new ParseException("--wrapper-version and --wrapper-sha256 require --init-wrapper");
+        }
+
+        // What the caller lets a template reach; parsed before the first mode that reads templates.
+        File rootDir = cmd.hasOption(root) ? new File(cmd.getOptionValue(root)) : null;
+        if (rootDir != null && !rootDir.isDirectory()) {
+            throw new ParseException("--root is not a directory: " + rootDir.getAbsolutePath());
+        }
+        boolean sandboxFlag = cmd.hasOption(sandbox);
+        if (sandboxFlag && cmd.hasOption(allowExec)) {
+            throw new ParseException("--sandbox cannot be combined with --allow-exec");
+        }
+        GeneratorConfig.RestrictedEnvProvider envProvider =
+                sandboxFlag || cmd.hasOption(noEnv) || cmd.hasOption(envAllow)
+                        ? restrictedEnv(cmd.getOptionValue(envAllow)) : null;
+        boolean offlineFlag = sandboxFlag || cmd.hasOption(offline);
+        if (cmd.hasOption(claudeHook)) {
+            Charset hookCharset = cmd.getParsedOptionValue(charset, DEFAULT_CHARSET);
+            List<NRGWidget> hookWidgets = new ArrayList<>(additionalWidgets);
+            return new ClaudeHook(
+                    projectDir -> new ManifestCommand(hookCharset, hookWidgets, projectDir, envProvider, offlineFlag, rootDir),
+                    asGiven(cmd, root, noEnv, envAllow, offline, sandbox))
+                    .run(cmd.getOptionValue(claudeHook), System.in);
         }
 
         Charset sourceCharset = cmd.getParsedOptionValue(charset, DEFAULT_CHARSET);
@@ -422,19 +441,6 @@ public class NRG {
         if (noHeaderFlag && headerTextValue != null) {
             throw new ParseException("--no-header and --header-text are mutually exclusive");
         }
-        File rootDir = cmd.hasOption(root) ? new File(cmd.getOptionValue(root)) : null;
-        if (rootDir != null && !rootDir.isDirectory()) {
-            throw new ParseException("--root is not a directory: " + rootDir.getAbsolutePath());
-        }
-        boolean sandboxFlag = cmd.hasOption(sandbox);
-        if (sandboxFlag && cmd.hasOption(allowExec)) {
-            throw new ParseException("--sandbox cannot be combined with --allow-exec");
-        }
-        GeneratorConfig.RestrictedEnvProvider envProvider = null;
-        if (sandboxFlag || cmd.hasOption(noEnv) || cmd.hasOption(envAllow)) {
-            envProvider = restrictedEnv(cmd.getOptionValue(envAllow));
-        }
-        boolean offlineFlag = sandboxFlag || cmd.hasOption(offline);
         LineEndings.Mode lineEndingMode;
         try {
             lineEndingMode = LineEndings.Mode.parse(cmd.getOptionValue(lineEnding));
@@ -668,6 +674,20 @@ public class NRG {
         return anyError ? EXIT_TEMPLATE_ERROR : EXIT_OK;
     }
 
+    /** Those of {@code options} that were given, as arguments for another run of NRG. */
+    private static List<String> asGiven(CommandLine cmd, Option... options) {
+        List<String> args = new ArrayList<>();
+        for (Option option : options) {
+            if (cmd.hasOption(option)) {
+                args.add("--" + option.getLongOpt());
+                if (option.hasArg()) {
+                    args.add(cmd.getOptionValue(option));
+                }
+            }
+        }
+        return args;
+    }
+
     /**
      * Environment lookup for {@code --no-env} / {@code --env-allow} / {@code --sandbox}: only the
      * names in {@code allowList} (comma-separated, {@code PREFIX_*} for a prefix) are visible.
@@ -751,8 +771,8 @@ public class NRG {
     }
 
     /**
-     * @param everythingToStderr send every level to stderr — {@code --format json} keeps stdout
-     *                           for the report alone, while the stock logger prints below ERROR
+     * @param everythingToStderr send every level to stderr — {@code --format json} and
+     *                           {@code --claude-hook} keep stdout for their JSON alone, while the stock logger prints below ERROR
      *                           to stdout
      */
     private static void applyLogLevel(LogLevel level, boolean everythingToStderr) {

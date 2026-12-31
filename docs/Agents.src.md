@@ -155,6 +155,9 @@ NRG: the edit leaves a template invalid; fix it before going on:
 ERROR: README.src.md:3: unknown widget 'language'; did you mean 'languages'?
 ```
 
+The hook regenerates templates in every project where it is configured. For repositories you do not trust, add `--sandbox` before `--claude-hook`, or set `NRG_HOOK_COMMAND="nrg --sandbox"` for the plugin: the hook then works under the same restrictions as a run from the command line, see [Untrusted templates](#untrusted-templates). `--root`, `--no-env`, `--env-allow` and `--offline` work the same way. This needs NRG 1.5 or newer: earlier versions ignore these switches in the hook without a warning.<!--en-->
+Хук перегенерирует шаблоны в каждом проекте, где он настроен. Для репозиториев, которым вы не доверяете, добавьте `--sandbox` перед `--claude-hook`, а для плагина задайте `NRG_HOOK_COMMAND="nrg --sandbox"`: хук будет работать с теми же ограничениями, что и запуск из командной строки, см. [«Недоверенные шаблоны»](#недоверенные-шаблоны). `--root`, `--no-env`, `--env-allow` и `--offline` действуют так же. Нужен NRG 1.5 или новее: более ранние версии молча игнорируют эти ключи в хуке.<!--ru-->
+
 For other harnesses, `--is-generated` and `nrg $(nrg --affected <file>)` are the building blocks, see [What a template writes and reads](#what-a-template-writes-and-reads).<!--en-->
 Для других сред строительные блоки — `--is-generated` и `nrg $(nrg --affected <file>)`, см. [«Что шаблон пишет и читает»](#что-шаблон-пишет-и-читает).<!--ru-->
 

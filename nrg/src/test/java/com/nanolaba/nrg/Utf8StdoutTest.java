@@ -12,7 +12,6 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Collections;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -111,7 +110,7 @@ public class Utf8StdoutTest extends DefaultNRGTest {
         String json = "{\"cwd\": " + RunReport.str(tempDir.toString()) + ", \"tool_name\": \"Edit\", "
                 + "\"tool_input\": {\"file_path\": " + RunReport.str(src.toString()) + "}}";
 
-        assertEquals(NRG.EXIT_OK, new ClaudeHook(StandardCharsets.UTF_8, Collections.emptyList(), name -> null)
+        assertEquals(NRG.EXIT_OK, ClaudeHookTest.unrestrictedHook(name -> null)
                 .run("post-edit", new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8))));
         assertTrue(stdout().contains("Ж.md"));
     }
