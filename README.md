@@ -7,7 +7,7 @@
 
 [![NRG continuous integration build status](https://github.com/nanolaba/readme-generator/actions/workflows/ci.yml/badge.svg)](https://github.com/nanolaba/readme-generator/actions/workflows/ci.yml)
 [![NRG release on Maven Central](https://img.shields.io/maven-central/v/com.nanolaba/readme-generator?label=Maven%20Central)](https://central.sonatype.com/artifact/com.nanolaba/readme-generator)
-[![NRG API documentation on javadoc.io](https://img.shields.io/badge/javadoc-1.4-blue.svg)](https://javadoc.io/doc/com.nanolaba/readme-generator/1.4)
+[![NRG API documentation on javadoc.io](https://img.shields.io/badge/javadoc-1.5-blue.svg)](https://javadoc.io/doc/com.nanolaba/readme-generator/1.5)
 [![Java 8 or newer](https://img.shields.io/badge/java-8+-blue.svg)](https://adoptium.net/)
 [![NRG is open source under the Apache 2.0 license](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17011/badge)](https://www.bestpractices.dev/projects/17011)
@@ -32,7 +32,7 @@ This README and its [Russian translation](README.ru.md) are generated from [`REA
 
 ## Try it
 
-Download `readme-generator-1.4.zip` from [the release page](https://github.com/nanolaba/readme-generator/releases/tag/v1.4) and unzip it; it needs only Java 8+. Then write `README.src.md`:
+Download `readme-generator-1.5.zip` from [the release page](https://github.com/nanolaba/readme-generator/releases/tag/v1.5) and unzip it; it needs only Java 8+. Then write `README.src.md`:
 
 ```markdown
 <!--@nrg.languages=en,ru-->
@@ -107,7 +107,7 @@ More in [Quick start](#quick-start) and [Agent-driven development](#agent-driven
 
 How NRG compares with multilingual-markdown, doctoc, embedme, cog, markdown-magic and others: [Related projects](#related-projects).
 
-The latest stable version is **1.4**; the version under development is **1.6-SNAPSHOT** (see [Changelog](#changelog)).
+The latest stable version is **1.5**; the version under development is **1.6-SNAPSHOT** (see [Changelog](#changelog)).
 
 
 ## Table of contents
@@ -194,11 +194,11 @@ NRG needs Java 8 or newer ([download](https://adoptium.net/)). Pick the way that
 
 | Where | How | Details |
 |---|---|---|
-| Command line | unzip `readme-generator-1.4.zip` from [the release page](https://github.com/nanolaba/readme-generator/releases/tag/v1.4) and run `nrg.sh` / `nrg.bat` | [CLI](#using-the-command-line-interface) |
+| Command line | unzip `readme-generator-1.5.zip` from [the release page](https://github.com/nanolaba/readme-generator/releases/tag/v1.5) and run `nrg.sh` / `nrg.bat` | [CLI](#using-the-command-line-interface) |
 | A repository: CI, contributors, agents | `nrg --init-wrapper`, then commit `nrgw`, `nrgw.cmd` and `.nrg/` | [nrgw](#pinned-wrapper-nrgw) |
-| A Maven build | `com.nanolaba:nrg-maven-plugin:1.4`, goal `create-files` | [Maven plugin](#use-as-maven-plugin) |
+| A Maven build | `com.nanolaba:nrg-maven-plugin:1.5`, goal `create-files` | [Maven plugin](#use-as-maven-plugin) |
 | GitHub Actions | `uses: nanolaba/nrg-action@v1` | [GitHub Action](#use-as-a-github-action) |
-| Java code | `com.nanolaba:readme-generator:1.4` | [Java library](#use-as-a-java-library) |
+| Java code | `com.nanolaba:readme-generator:1.5` | [Java library](#use-as-a-java-library) |
 | Claude Code | `/plugin marketplace add nanolaba/readme-generator`, then `/plugin install nrg@nanolaba` | [Plugin](#claude-code-plugin-and-the-nrg-skill) |
 
 ## Quick start
@@ -233,7 +233,7 @@ Or in a Maven build (the full configuration is in [Maven plugin](#use-as-maven-p
 <plugin>
     <groupId>com.nanolaba</groupId>
     <artifactId>nrg-maven-plugin</artifactId>
-    <version>1.4</version>
+    <version>1.5</version>
     <configuration>
         <file><item>README.src.md</item></file>
     </configuration>
@@ -522,7 +522,7 @@ An agent runs commands on templates it did not write: a pull request, a freshly 
 **Nanolaba Readme Generator (NRG)** is written in Java and requires **Java 8** or higher to run.
 [Install](https://www.java.com/en/download/) Java if it’s not already present on your system.
 
-[Download](https://github.com/nanolaba/readme-generator/releases/tag/v1.4) the latest
+[Download](https://github.com/nanolaba/readme-generator/releases/tag/v1.5) the latest
 stable version.
 
 Unzip the downloaded archive. On a Unix-like system, make `nrg.sh` executable:
@@ -551,7 +551,7 @@ anyone who clones the repository (a contributor, a CI job, a coding agent in a f
 runs that exact NRG with one command and nothing installed but Java, the same idea as `mvnw` / `gradlew`:
 
 ```bash
-nrg --init-wrapper --wrapper-version 1.4
+nrg --init-wrapper --wrapper-version 1.5
 ./nrgw -f README.src.md        # nrgw.cmd -f README.src.md on Windows
 ```
 
@@ -907,7 +907,7 @@ Add the following code to your `pom.xml`:
     <plugin>
         <groupId>com.nanolaba</groupId>
         <artifactId>nrg-maven-plugin</artifactId>
-        <version>1.4</version>
+        <version>1.5</version>
         <configuration>
             <file>
                 <item>README.src.md</item>
@@ -1170,8 +1170,8 @@ Pinning the action does not pin the NRG jar it downloads. For that, fix `nrg-ver
 - uses: nanolaba/nrg-action@v1
   with:
     file: README.src.md
-    nrg-version: v1.4
-    nrg-sha256: ff9ccd7efee599299c4d02f847a36bb3c3471720722837b0d87a56f039aff38a
+    nrg-version: v1.5
+    nrg-sha256: 017e190aec41bf7f4f60dd91b448b156074969917fc34576fdcc6c5647a5aa25
 ```
 
 Without `nrg-sha256` the action checks the download against the `.sha256` file published with the release (NRG `v1.3` and later); for older releases it prints the checksum of what it downloaded so you can pin it.
@@ -1195,19 +1195,19 @@ The action is published as a standalone repository [`nanolaba/nrg-action`](https
 <dependency>
     <groupId>com.nanolaba</groupId>
     <artifactId>readme-generator</artifactId>
-    <version>1.4</version>
+    <version>1.5</version>
 </dependency>  
 ```
 
 **Gradle (build.gradle)**
 
 ```groovy
-implementation 'com.nanolaba:readme-generator:1.4'
+implementation 'com.nanolaba:readme-generator:1.5'
 ```
 
 **Manual download**
 
-Get the JAR from [Maven Central](https://repo1.maven.org/maven2/com/nanolaba/readme-generator/1.4).
+Get the JAR from [Maven Central](https://repo1.maven.org/maven2/com/nanolaba/readme-generator/1.5).
 Add it to your project's classpath.
 
 Then call NRG from your code with 
@@ -2093,7 +2093,7 @@ Last updated: ${widget:date}
 </td><td>
 
 ```markdown
-Last updated: 01.01.2027 02:43:47
+Last updated: 01.01.2027 02:55:19
 ```
 
 </td></tr>
@@ -2550,7 +2550,7 @@ ${widget:endDetails}
 <details>
 <summary>Advanced</summary>
 
-inner *markdown* and 01.01.2027 02:43:47
+inner *markdown* and 01.01.2027 02:55:19
 
 </details>
 ```
