@@ -107,7 +107,7 @@ More in [Quick start](#quick-start) and [Agent-driven development](#agent-driven
 
 How NRG compares with multilingual-markdown, doctoc, embedme, cog, markdown-magic and others: [Related projects](#related-projects).
 
-The latest stable version is **1.4**; the version under development is **1.5** (see [Changelog](#changelog)).
+The latest stable version is **1.4**; the version under development is **1.6-SNAPSHOT** (see [Changelog](#changelog)).
 
 
 ## Table of contents
@@ -684,7 +684,7 @@ nrg --check --format json -f README.src.md
 
 ```json
 {
-  "version": "1.5",
+  "version": "1.6-SNAPSHOT",
   "mode": "check",
   "ok": false,
   "exitCode": 1,
@@ -2093,7 +2093,7 @@ Last updated: ${widget:date}
 </td><td>
 
 ```markdown
-Last updated: 31.12.2026 22:14:39
+Last updated: 01.01.2027 02:43:47
 ```
 
 </td></tr>
@@ -2106,7 +2106,7 @@ ${widget:date(pattern = 'dd.MM.yyyy')}
 </td><td>
 
 ```markdown
-31.12.2026
+01.01.2027
 ```
 
 </td></tr>
@@ -2550,7 +2550,7 @@ ${widget:endDetails}
 <details>
 <summary>Advanced</summary>
 
-inner *markdown* and 31.12.2026 22:14:39
+inner *markdown* and 01.01.2027 02:43:47
 
 </details>
 ```
@@ -2700,6 +2700,8 @@ Other tools that generate or update Markdown. ✅ = supported, ➖ = partial, �
 
 This section summarises the main user-visible changes in each release. For full details, see the git history.
 
+### Unreleased (1.6-SNAPSHOT)
+
 ### 1.5
 
 - **Maven plugin: `-Dnrg.skip=true`** (or `<skip>true</skip>`) turns the `create-files` goal off for one run or in a profile, like `-Dmaven.javadoc.skip` and `-DskipTests` do for their plugins. The goal logs `Skipping NRG` and returns before it looks at its configuration, so templates that are not written yet do not fail the build. Closes [#97](https://github.com/nanolaba/readme-generator/issues/97).
@@ -2847,4 +2849,4 @@ If **Nanolaba Readme Generator (NRG)** keeps your READMEs in sync, star it on [G
 
 
 ---
-*Last updated: 31.12.2026*
+*Last updated: 01.01.2027*
