@@ -64,7 +64,7 @@ For larger changes, a discussion thread is often a better starting point than an
 **Prerequisites:**
 
 - Java **8 or higher** (Temurin 8 or 17 are what CI uses).
-- Maven 3.6+ (the IntelliJ IDEA bundled distribution works; any standard install does too).
+- Maven 3.9.2+ (the IntelliJ IDEA bundled distribution works; any standard install does too).
 - Git.
 
 **Clone and build:**

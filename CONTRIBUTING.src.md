@@ -58,7 +58,7 @@ For larger changes, a discussion thread is often a better starting point than an
 **${en:'Prerequisites:', ru:'Что нужно:'}**
 
 - ${en:'Java **8 or higher** (Temurin 8 or 17 are what CI uses).', ru:'Java **8 или выше** (CI использует Temurin 8 и 17).'}
-- ${en:'Maven 3.6+ (the IntelliJ IDEA bundled distribution works; any standard install does too).', ru:'Maven 3.6+ (подойдёт версия, поставляемая с IntelliJ IDEA, или любая стандартная установка).'}
+- ${en:'Maven 3.9.2+ (the IntelliJ IDEA bundled distribution works; any standard install does too).', ru:'Maven 3.9.2+ (подойдёт версия, поставляемая с IntelliJ IDEA, или любая стандартная установка).'}
 - Git.
 
 **${en:'Clone and build:', ru:'Склонировать и собрать:'}**
